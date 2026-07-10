@@ -1,0 +1,36 @@
+<?php
+
+namespace App\Http\Requests;
+
+use App\Models\RiceVariety;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+class RiceVarietyRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return $this->user()?->hasRole('admin', 'super_admin') ?? false;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function rules(): array
+    {
+        return [
+            'name' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('rice_varieties', 'name')->ignore($this->route('riceVariety')),
+            ],
+            'category' => ['required', Rule::in([
+                RiceVariety::CATEGORY_PALAY,
+                RiceVariety::CATEGORY_MILLED_RICE,
+            ])],
+            'maturity_days' => ['nullable', 'integer', 'min:60', 'max:180'],
+            'is_active' => ['required', 'boolean'],
+        ];
+    }
+}

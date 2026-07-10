@@ -2,6 +2,10 @@ const applyTheme = (theme) => {
     const isDark = theme === 'dark';
     document.documentElement.classList.toggle('dark', isDark);
     document.documentElement.classList.toggle('light', !isDark);
+
+    document.querySelectorAll('[data-theme-label]').forEach((label) => {
+        label.textContent = isDark ? 'Light' : 'Dark';
+    });
 };
 
 const savedTheme = localStorage.getItem('rmais-theme');
@@ -10,6 +14,8 @@ const preferredTheme = window.matchMedia('(prefers-color-scheme: dark)').matches
 applyTheme(savedTheme || preferredTheme);
 
 window.addEventListener('DOMContentLoaded', () => {
+    applyTheme(localStorage.getItem('rmais-theme') || preferredTheme);
+
     document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
         button.addEventListener('click', () => {
             const nextTheme = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
@@ -22,7 +28,7 @@ window.addEventListener('DOMContentLoaded', () => {
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
         navigator.serviceWorker.register('/service-worker.js').catch(() => {
-            // Phase 1 keeps PWA registration non-blocking; offline price caching comes later.
+            // The website remains fully usable when service-worker support is unavailable.
         });
     });
 }

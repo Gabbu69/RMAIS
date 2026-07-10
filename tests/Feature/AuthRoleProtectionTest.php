@@ -125,6 +125,8 @@ class AuthRoleProtectionTest extends TestCase
         $this->actingAs($this->userWithRole('super_admin'));
         $this->get('/super-admin/dashboard')->assertOk();
         $this->get('/admin/dashboard')->assertForbidden();
+        $this->get('/admin/price-records')->assertOk();
+        $this->get('/admin/reports')->assertOk();
     }
 
     public function test_public_ui_stays_inside_phase_two_scope(): void

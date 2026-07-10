@@ -1,58 +1,97 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# RMAIS
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+RMAIS (Rice Market Analysis and Intelligence System) is a mobile-first Laravel thesis application for rice and palay price monitoring in M'lang, North Cotabato. It turns manually collected prices from mills, buy-and-sell stations, retailers, and official bulletins into a traceable public price board, descriptive reports, and explainable decision support.
 
-## About Laravel
+## Implemented features
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Public rice and palay price board backed by published database records
+- Latest-price average, 7-day percentage movement, 30-day range, source count, freshness, and confidence labels
+- Separate market-source types for rice mills, buy-and-sell traders, retailers, and government bulletins
+- Rule-based Smart Recommendation with visible reason, confidence, methodology, and disclaimer
+- Farmer harvest-window planner based on configurable palay maturity days
+- Retailer-level consumer price comparison
+- Farmer, rice trader, consumer, admin, and super-admin dashboards
+- Protected admin price entry, edit, draft/publish, filtering, and non-destructive void workflow
+- Encoder, updater, voider, source, date, collection method, reference number, and notes audit fields
+- Configurable market sources and rice varieties/items
+- Date- and source-filtered analytics with CSV export
+- Dark mode and an installable PWA shell with public-page offline fallback
+- Seeded demonstration accounts and clearly labeled demonstration market data
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Decision-support method
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+The current advisor is deliberately explainable and does not claim to forecast future prices:
 
-## Learning Laravel
+1. RMAIS averages all published source observations on the latest available date.
+2. It compares that average with published observations from the preceding seven days.
+3. A movement of at least +1.5% returns **Wait and Monitor**; at most -1.5% returns **Consider Selling Soon**; otherwise it returns **Compare Buyers First**.
+4. Fewer than two latest sources lowers the result to **Compare Sources First**.
+5. Confidence depends on source count and data freshness.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+These thresholds are a defendable baseline and should be calibrated with the thesis adviser, local agriculture staff, and enough real M'lang observations. Machine learning should only be evaluated after a sufficiently large, clean, time-ordered dataset exists.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Local setup
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+Requirements: PHP 8.3+, Composer, Node.js, npm, and the PHP SQLite extension.
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/Gabbu69/RMAIS.git
+cd RMAIS
+composer install
+cp .env.example .env
+php -r "file_exists('database/database.sqlite') || touch('database/database.sqlite');"
+php artisan key:generate
+php artisan migrate --seed
+npm ci
+npm run build
+php artisan serve
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+For PowerShell, replace `cp .env.example .env` with `Copy-Item .env.example .env` and create the SQLite file with:
 
-## Contributing
+```powershell
+New-Item database/database.sqlite -ItemType File -Force
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Open `http://localhost:8000`.
 
-## Code of Conduct
+## Demonstration accounts
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+All seeded accounts use the password `password`.
 
-## Security Vulnerabilities
+| Role | Email |
+|---|---|
+| Farmer | `farmer@rmais.test` |
+| Rice trader | `trader@rmais.test` |
+| Consumer | `consumer@rmais.test` |
+| Admin | `admin@rmais.test` |
+| Super admin | `superadmin@rmais.test` |
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+The seeder creates deterministic demonstration sources and 30-day price history. Do not describe these values as official local prices. Before pilot use, archive or replace them with verified field records and turn off each source's **Demonstration source** flag.
 
-## License
+## Testing
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+composer test
+npm run build
+```
+
+Feature tests cover authentication and role boundaries, public publication rules, admin create/edit/void actions, duplicate prevention, CSV reports, advisor logic, and planting-window calculation.
+
+## Production database
+
+SQLite is suitable for a local thesis demonstration. For multi-user deployment, configure MySQL in `.env`, create an empty database, then run:
+
+```bash
+php artisan migrate --force
+```
+
+Do not run the demonstration seeder in production. Set `APP_DEBUG=false`, use HTTPS, create administrator accounts through a controlled process, and back up the database.
+
+## Recommended next thesis increments
+
+1. Validate the exact monitored rice varieties, source list, and advice thresholds with the M'lang Municipal Agriculture Office and participating sellers.
+2. Add a two-person verification workflow so an encoder cannot approve their own price record.
+3. Record advisory outcomes (for example, whether waiting or selling produced a better result) to close the evaluation loop.
+4. Add official bulletin import and optional SMS field submission to reduce dependence on one admin's manual visits.
+5. After enough real history is collected, compare the rule-based baseline against moving average, linear regression, and time-aware machine-learning experiments without random train/test leakage.

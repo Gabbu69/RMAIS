@@ -12,19 +12,33 @@
 </head>
 <body>
     @php
-        $navItems = auth()->check()
-            ? [
-                ['label' => 'Dashboard', 'path' => route('dashboard'), 'matches' => ['dashboard', 'farmer/dashboard', 'trader/dashboard', 'consumer/dashboard', 'admin/dashboard', 'super-admin/dashboard']],
+        $role = auth()->user()?->role?->slug;
+        $navItems = match (true) {
+            in_array($role, ['admin', 'super_admin'], true) => [
+                ['label' => 'Dashboard', 'path' => route('dashboard'), 'matches' => ['dashboard', 'admin/dashboard', 'super-admin/dashboard']],
+                ['label' => 'Records', 'path' => route('admin.price-records.index'), 'matches' => ['admin/price-records', 'admin/price-records/*']],
+                ['label' => 'Reports', 'path' => route('admin.reports.index'), 'matches' => ['admin/reports', 'admin/reports/*']],
+                ['label' => 'Prices', 'path' => route('prices'), 'matches' => ['prices']],
+            ],
+            $role === 'farmer' => [
+                ['label' => 'Dashboard', 'path' => route('dashboard'), 'matches' => ['dashboard', 'farmer/dashboard']],
+                ['label' => 'Prices', 'path' => route('prices'), 'matches' => ['prices']],
+                ['label' => 'Advice', 'path' => route('advisor'), 'matches' => ['advisor']],
+                ['label' => 'Planner', 'path' => route('planting-planner'), 'matches' => ['planting-planner']],
+            ],
+            auth()->check() => [
+                ['label' => 'Dashboard', 'path' => route('dashboard'), 'matches' => ['dashboard', 'trader/dashboard', 'consumer/dashboard']],
                 ['label' => 'Prices', 'path' => route('prices'), 'matches' => ['prices']],
                 ['label' => 'Advice', 'path' => route('advisor'), 'matches' => ['advisor']],
                 ['label' => 'Settings', 'path' => route('settings'), 'matches' => ['settings']],
-            ]
-            : [
+            ],
+            default => [
                 ['label' => 'Home', 'path' => route('home'), 'matches' => ['/']],
                 ['label' => 'Prices', 'path' => route('prices'), 'matches' => ['prices']],
                 ['label' => 'Advice', 'path' => route('advisor'), 'matches' => ['advisor']],
                 ['label' => 'Login', 'path' => route('login'), 'matches' => ['login', 'register']],
-            ];
+            ],
+        };
     @endphp
 
     <div class="app-shell">
@@ -38,15 +52,28 @@
                     </span>
                 </a>
                 <button class="secondary-button !min-h-10 !px-3" type="button" data-theme-toggle aria-label="Toggle light and dark mode">
-                    <span class="text-xs">Theme</span>
+                    <span class="text-xs" data-theme-label>Theme</span>
                 </button>
             </div>
         </header>
 
         <main class="screen-pad py-4">
             @if (session('status'))
-                <div class="mb-4 rounded-xl border border-outline-variant/70 bg-surface-container-lowest p-3 text-sm font-semibold text-on-surface-variant dark:border-white/10 dark:bg-white/[0.06] dark:text-[#d9ded5]">
+                <div class="notice-success mb-4" role="status">
                     {{ session('status') }}
+                </div>
+            @endif
+
+            @if ($errors->any())
+                <div class="notice-error mb-4" role="alert">
+                    <p class="font-semibold">Please check the highlighted information.</p>
+                    @if ($errors->count() > 1)
+                        <ul class="mt-2 list-disc space-y-1 pl-5">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    @endif
                 </div>
             @endif
 
