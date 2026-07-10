@@ -2,10 +2,13 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class PhaseOneRoutesTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_phase_one_routes_render_successfully(): void
     {
         foreach (['/', '/onboarding', '/prices', '/advisor', '/login', '/register'] as $path) {

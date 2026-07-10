@@ -65,8 +65,24 @@
         @apply rounded-xl bg-surface-container-low p-4 dark:bg-white/[0.05];
     }
 
+    .metric-card {
+        @apply rounded-2xl border border-outline-variant/70 bg-surface-container-lowest p-4 dark:border-white/10 dark:bg-white/[0.06];
+    }
+
     .chip {
         @apply inline-flex items-center rounded-full border border-outline-variant/70 px-3 py-1 text-xs font-semibold text-on-surface-variant dark:border-white/10 dark:text-[#d9ded5];
+    }
+
+    .chip-success {
+        @apply border-green-700/20 bg-green-50 text-green-800 dark:border-green-400/20 dark:bg-green-400/10 dark:text-green-200;
+    }
+
+    .chip-warning {
+        @apply border-amber-700/20 bg-amber-50 text-amber-900 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-100;
+    }
+
+    .chip-error {
+        @apply border-red-700/20 bg-red-50 text-red-800 dark:border-red-400/20 dark:bg-red-400/10 dark:text-red-200;
     }
 
     .primary-button {
@@ -87,5 +103,37 @@
 
     .form-control {
         @apply min-h-12 w-full rounded-xl border border-outline-variant bg-surface-container-lowest px-3 text-sm text-on-surface outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20 dark:border-white/10 dark:bg-white/[0.06] dark:text-[#f2f4ef];
+    }
+
+    textarea.form-control {
+        @apply min-h-24 py-3;
+    }
+
+    .notice-success {
+        @apply rounded-xl border border-green-700/20 bg-green-50 p-3 text-sm font-medium text-green-900 dark:border-green-400/20 dark:bg-green-400/10 dark:text-green-100;
+    }
+
+    .notice-warning {
+        @apply rounded-xl border border-amber-700/20 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-100;
+    }
+
+    .notice-error {
+        @apply rounded-xl border border-red-700/20 bg-red-50 p-3 text-sm text-red-900 dark:border-red-400/20 dark:bg-red-400/10 dark:text-red-100;
+    }
+
+    .data-table {
+        @apply w-full min-w-[640px] text-left text-sm;
+    }
+
+    .data-table th {
+        @apply border-b border-outline-variant/70 px-3 py-3 text-xs font-semibold uppercase tracking-wide text-on-surface-variant dark:border-white/10 dark:text-[#c7cdc3];
+    }
+
+    .data-table td {
+        @apply border-b border-outline-variant/50 px-3 py-3 align-top dark:border-white/10;
+    }
+
+    .link-button {
+        @apply text-sm font-semibold text-primary underline-offset-4 hover:underline dark:text-[#91d78a];
     }
 }

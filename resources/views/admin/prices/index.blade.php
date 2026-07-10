@@ -1,0 +1,118 @@
+@extends('layouts.app')
+
+@section('content')
+    <section class="space-y-4">
+        <div class="flex items-start justify-between gap-3">
+            <div>
+                <p class="text-sm font-semibold text-secondary">Administration</p>
+                <h1 class="mt-1 text-2xl font-bold">Price record history</h1>
+                <p class="mt-2 text-sm text-on-surface-variant dark:text-[#c7cdc3]">Review published, draft, and voided entries with their source trail.</p>
+            </div>
+            <a class="primary-button !min-h-10 shrink-0 !px-4" href="{{ route('admin.price-records.create') }}">Add</a>
+        </div>
+
+        <form class="section-card space-y-3" method="GET" action="{{ route('admin.price-records.index') }}">
+            <div class="grid gap-3 sm:grid-cols-2">
+                <label class="block">
+                    <span class="text-xs font-semibold">Rice item</span>
+                    <select class="form-control mt-1" name="rice_variety_id">
+                        <option value="">All items</option>
+                        @foreach ($varieties as $variety)
+                            <option value="{{ $variety->id }}" @selected(request('rice_variety_id') == $variety->id)>{{ $variety->name }}</option>
+                        @endforeach
+                    </select>
+                </label>
+                <label class="block">
+                    <span class="text-xs font-semibold">Market source</span>
+                    <select class="form-control mt-1" name="market_source_id">
+                        <option value="">All sources</option>
+                        @foreach ($sources as $source)
+                            <option value="{{ $source->id }}" @selected(request('market_source_id') == $source->id)>{{ $source->name }}</option>
+                        @endforeach
+                    </select>
+                </label>
+                <label class="block">
+                    <span class="text-xs font-semibold">Status</span>
+                    <select class="form-control mt-1" name="status">
+                        <option value="">All statuses</option>
+                        @foreach ($statuses as $value => $label)
+                            <option value="{{ $value }}" @selected($selectedStatus === $value)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </label>
+                <div class="flex items-end gap-2">
+                    <button class="secondary-button flex-1" type="submit">Filter</button>
+                    <a class="secondary-button !px-4" href="{{ route('admin.price-records.index') }}" aria-label="Clear filters">Clear</a>
+                </div>
+            </div>
+        </form>
+
+        <div class="section-card !p-0 overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Date and item</th>
+                            <th>Source</th>
+                            <th>Price</th>
+                            <th>Status</th>
+                            <th>Audit</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($records as $record)
+                            <tr>
+                                <td>
+                                    <p class="font-semibold">{{ $record->variety?->name }}</p>
+                                    <p class="mt-1 text-xs text-on-surface-variant dark:text-[#c7cdc3]">{{ $record->recorded_on->format('M j, Y') }}</p>
+                                </td>
+                                <td>
+                                    <p class="font-medium">{{ $record->source?->name }}</p>
+                                    <p class="mt-1 text-xs text-on-surface-variant dark:text-[#c7cdc3]">{{ $record->source?->barangay }}</p>
+                                </td>
+                                <td class="font-semibold">₱{{ number_format((float) $record->price_per_kg, 2) }}/kg</td>
+                                <td>
+                                    @php
+                                        $statusClass = match ($record->status) {
+                                            'published' => 'chip-success',
+                                            'draft' => 'chip-warning',
+                                            default => 'chip-error',
+                                        };
+                                    @endphp
+                                    <span class="chip {{ $statusClass }}">{{ $statuses[$record->status] ?? ucfirst($record->status) }}</span>
+                                </td>
+                                <td class="text-xs text-on-surface-variant dark:text-[#c7cdc3]">
+                                    <p>Encoded by {{ $record->encodedBy?->name ?? 'System' }}</p>
+                                    @if ($record->voided_at)
+                                        <p class="mt-1">Voided by {{ $record->voidedBy?->name ?? 'System' }}</p>
+                                    @elseif ($record->updated_at->gt($record->created_at))
+                                        <p class="mt-1">Updated by {{ $record->updatedBy?->name ?? 'System' }}</p>
+                                    @endif
+                                </td>
+                                <td>
+                                    @if (! $record->voided_at)
+                                        <div class="flex flex-col items-start gap-2">
+                                            <a class="link-button" href="{{ route('admin.price-records.edit', $record) }}">Edit</a>
+                                            <form method="POST" action="{{ route('admin.price-records.destroy', $record) }}" onsubmit="return confirm('Void this record? It will be removed from public calculations but kept in audit history.')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button class="text-xs font-semibold text-error hover:underline" type="submit">Void</button>
+                                            </form>
+                                        </div>
+                                    @else
+                                        <span class="text-xs text-on-surface-variant dark:text-[#c7cdc3]">Locked</span>
+                                    @endif
+                                </td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="6" class="py-8 text-center text-on-surface-variant dark:text-[#c7cdc3]">No records match these filters.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        {{ $records->links() }}
+    </section>
+@endsection
