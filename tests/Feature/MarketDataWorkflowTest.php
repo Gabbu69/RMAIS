@@ -104,7 +104,9 @@ class MarketDataWorkflowTest extends TestCase
         ])->assertRedirect(route('admin.price-records.index'));
 
         $this->actingAs($admin)
-            ->delete(route('admin.price-records.destroy', $record))
+            ->delete(route('admin.price-records.destroy', $record), [
+                'void_reason' => 'The signed field sheet confirms that this entry was invalid.',
+            ])
             ->assertRedirect(route('admin.price-records.index'));
 
         $this->assertDatabaseHas('price_records', [
@@ -112,8 +114,10 @@ class MarketDataWorkflowTest extends TestCase
             'status' => 'voided',
             'price_per_kg' => 24.50,
             'voided_by_user_id' => $admin->id,
+            'void_reason' => 'The signed field sheet confirms that this entry was invalid.',
         ]);
         $this->assertNotNull($record->fresh()->voided_at);
+        $this->assertDatabaseCount('price_record_revisions', 3);
     }
 
     public function test_duplicate_active_observation_is_rejected_but_can_be_replaced_after_voiding(): void

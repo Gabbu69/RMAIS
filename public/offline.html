@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#00450d">
+    <title>RMAIS is offline</title>
+    <style>
+        :root { color-scheme: light dark; font-family: Inter, system-ui, sans-serif; }
+        body { min-height: 100vh; margin: 0; display: grid; place-items: center; background: #f6f3f2; color: #1b1b1c; }
+        main { width: min(34rem, calc(100% - 2rem)); box-sizing: border-box; border: 1px solid #c0c9bb; border-radius: 1.25rem; padding: 2rem; background: #fff; box-shadow: 0 12px 35px rgb(0 0 0 / 8%); }
+        .mark { width: 3rem; height: 3rem; display: grid; place-items: center; border-radius: 999px; background: #00450d; color: #fff; font-weight: 800; }
+        h1 { margin: 1.25rem 0 .5rem; font-size: 1.75rem; }
+        p { margin: 0; color: #41493e; line-height: 1.65; }
+        button { margin-top: 1.5rem; min-height: 2.75rem; border: 0; border-radius: 999px; padding: .7rem 1.25rem; background: #00450d; color: #fff; font-weight: 700; cursor: pointer; }
+        @media (prefers-color-scheme: dark) { body { background: #111411; color: #f2f4ef; } main { background: #1b1f1b; border-color: #354035; } p { color: #c7cdc3; } }
+    </style>
+</head>
+<body>
+    <main>
+        <div class="mark" aria-hidden="true">RM</div>
+        <h1>RMAIS is offline</h1>
+        <p>Reconnect before viewing prices or advice so you receive the latest published market observations. RMAIS does not cache account pages or old decision-support results.</p>
+        <button type="button" onclick="location.reload()">Try again</button>
+    </main>
+</body>
+</html>

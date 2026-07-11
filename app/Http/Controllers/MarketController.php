@@ -53,6 +53,7 @@ class MarketController extends Controller
             'prices' => $summaries,
             'selectedPrice' => $selected,
             'advice' => $intelligence->adviceFor($selected),
+            'hasDemoData' => (bool) ($selected['is_demo'] ?? false),
         ]));
     }
 

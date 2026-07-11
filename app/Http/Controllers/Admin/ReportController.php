@@ -38,29 +38,37 @@ class ReportController extends Controller
         return response()->streamDownload(function () use ($records): void {
             $output = fopen('php://output', 'w');
             fputcsv($output, [
+                'Record ID',
                 'Date',
                 'Rice Variety',
                 'Category',
                 'Source',
                 'Source Type',
+                'Source Active',
+                'Data Scope',
                 'Barangay',
                 'Price per kg',
                 'Collection Method',
                 'Reference Number',
+                'Notes',
                 'Encoded By',
             ]);
 
             foreach ($records as $record) {
                 fputcsv($output, array_map(fn ($value) => $this->csvCell($value), [
+                    $record->id,
                     $record->recorded_on->format('Y-m-d'),
                     $record->variety?->name,
                     $record->variety?->category,
                     $record->source?->name,
                     $record->source?->source_type,
+                    $record->source?->is_active ? 'Yes' : 'No',
+                    $record->source?->is_demo ? 'Demonstration' : 'Verified field data',
                     $record->source?->barangay,
                     $record->price_per_kg,
                     $record->collection_method,
                     $record->reference_number,
+                    $record->notes,
                     $record->encodedBy?->name,
                 ]));
             }
@@ -79,11 +87,16 @@ class ReportController extends Controller
             'source_type' => $request->query('source_type'),
             'from' => $request->query('from', now()->subDays(30)->toDateString()),
             'to' => $request->query('to', now()->toDateString()),
+            'data_scope' => $request->query(
+                'data_scope',
+                app()->environment('local') ? 'demo' : 'real',
+            ),
         ], [
             'rice_variety_id' => ['nullable', 'integer', 'exists:rice_varieties,id'],
             'source_type' => ['nullable', Rule::in(array_keys(MarketSource::TYPES))],
             'from' => ['required', 'date'],
             'to' => ['required', 'date', 'after_or_equal:from'],
+            'data_scope' => ['required', Rule::in(['real', 'demo'])],
         ])->validate();
 
         if (Carbon::parse($validated['from'])->diffInDays(Carbon::parse($validated['to'])) > 366) {

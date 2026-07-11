@@ -32,6 +32,12 @@ class DatabaseSeeder extends Seeder
             ),
         ]);
 
+        if (! app()->environment(['local', 'testing']) && ! config('app.allow_demo_seeding')) {
+            $this->command?->warn('Demo accounts and market records were not seeded. Set ALLOW_DEMO_SEEDING=true only for an approved demonstration environment.');
+
+            return;
+        }
+
         $users = collect([
             ['name' => 'Demo Farmer', 'email' => 'farmer@rmais.test', 'role' => 'farmer'],
             ['name' => 'Demo Rice Trader', 'email' => 'trader@rmais.test', 'role' => 'rice_trader'],
@@ -39,12 +45,13 @@ class DatabaseSeeder extends Seeder
             ['name' => 'Demo Admin', 'email' => 'admin@rmais.test', 'role' => 'admin'],
             ['name' => 'Demo Super Admin', 'email' => 'superadmin@rmais.test', 'role' => 'super_admin'],
         ])->mapWithKeys(fn (array $account) => [
-            $account['role'] => User::updateOrCreate(
+            $account['role'] => User::firstOrCreate(
                 ['email' => $account['email']],
                 [
                     'name' => $account['name'],
                     'password' => 'password',
                     'role_id' => $roles[$account['role']]->id,
+                    'is_active' => true,
                 ],
             ),
         ]);
@@ -61,7 +68,7 @@ class DatabaseSeeder extends Seeder
             ['name' => 'Masipag Rice', 'slug' => 'masipag-rice', 'category' => 'milled_rice', 'maturity_days' => null, 'base_price' => 61.50, 'trend' => 0.08],
             ['name' => 'Special Rice', 'slug' => 'special-rice', 'category' => 'milled_rice', 'maturity_days' => null, 'base_price' => 64.00, 'trend' => 0.15],
         ])->mapWithKeys(function (array $variety): array {
-            $model = RiceVariety::updateOrCreate(
+            $model = RiceVariety::firstOrCreate(
                 ['slug' => $variety['slug']],
                 [
                     'name' => $variety['name'],
@@ -81,7 +88,7 @@ class DatabaseSeeder extends Seeder
             ['key' => 'retailer_two', 'name' => 'Demo Community Rice Store', 'source_type' => 'retailer', 'barangay' => 'Poblacion'],
             ['key' => 'bulletin', 'name' => 'Demo Municipal Price Bulletin', 'source_type' => 'government', 'barangay' => 'Poblacion'],
         ])->mapWithKeys(fn (array $source) => [
-            $source['key'] => MarketSource::updateOrCreate(
+            $source['key'] => MarketSource::firstOrCreate(
                 ['name' => $source['name'], 'barangay' => $source['barangay']],
                 [
                     'source_type' => $source['source_type'],
@@ -105,7 +112,7 @@ class DatabaseSeeder extends Seeder
                         + ($dateIndex * $variety['trend'])
                         + (($sourceIndex - 1) * 0.45);
 
-                    PriceRecord::updateOrCreate(
+                    $record = PriceRecord::firstOrCreate(
                         [
                             'rice_variety_id' => $variety['model']->id,
                             'market_source_id' => $sources[$sourceKey]->id,
@@ -119,10 +126,17 @@ class DatabaseSeeder extends Seeder
                             'notes' => 'Seeded demonstration record. Replace with verified field data before production use.',
                             'encoded_by_user_id' => $users['admin']->id,
                             'updated_by_user_id' => $users['admin']->id,
-                            'voided_at' => null,
-                            'voided_by_user_id' => null,
                         ],
                     );
+
+                    if ($record->wasRecentlyCreated) {
+                        $record->revisions()->create([
+                            'actor_user_id' => $users['admin']->id,
+                            'action' => 'created',
+                            'after_values' => $record->auditSnapshot(),
+                            'reason' => 'Deterministic demonstration observation created by the local seeder.',
+                        ]);
+                    }
                 }
             });
         });

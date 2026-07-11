@@ -72,7 +72,7 @@
             <section class="section-card space-y-4">
                 <h2 class="text-lg font-semibold">Verification and publication</h2>
                 <label class="block">
-                    <span class="text-sm font-semibold">Reference number <span class="font-normal text-on-surface-variant dark:text-[#c7cdc3]">(optional)</span></span>
+                    <span class="text-sm font-semibold">Reference number <span class="font-normal text-on-surface-variant dark:text-[#c7cdc3]">(required for official bulletins)</span></span>
                     <input class="form-control mt-2" type="text" name="reference_number" maxlength="100" value="{{ old('reference_number', $priceRecord->reference_number) }}" placeholder="Field sheet or bulletin reference">
                     @error('reference_number')<span class="mt-2 block text-xs font-semibold text-error">{{ $message }}</span>@enderror
                 </label>

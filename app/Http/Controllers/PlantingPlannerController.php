@@ -37,7 +37,12 @@ class PlantingPlannerController extends Controller
             'planting_date' => $request->query('planting_date', now()->toDateString()),
         ], [
             'rice_variety_id' => ['required', 'integer', Rule::in($varieties->pluck('id')->all())],
-            'planting_date' => ['required', 'date'],
+            'planting_date' => [
+                'required',
+                'date',
+                'after_or_equal:'.now()->subYear()->toDateString(),
+                'before_or_equal:'.now()->addYear()->toDateString(),
+            ],
         ])->validate();
 
         $selectedVariety = $varieties->firstWhere('id', (int) $validated['rice_variety_id'])

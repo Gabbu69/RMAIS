@@ -4,17 +4,23 @@ const applyTheme = (theme) => {
     document.documentElement.classList.toggle('light', !isDark);
 
     document.querySelectorAll('[data-theme-label]').forEach((label) => {
-        label.textContent = isDark ? 'Light' : 'Dark';
+        label.textContent = isDark ? 'Light mode' : 'Dark mode';
+    });
+
+    document.querySelectorAll('[data-theme-moon]').forEach((icon) => {
+        icon.classList.toggle('hidden', isDark);
+    });
+
+    document.querySelectorAll('[data-theme-sun]').forEach((icon) => {
+        icon.classList.toggle('hidden', !isDark);
     });
 };
 
 const savedTheme = localStorage.getItem('rmais-theme');
-const preferredTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-
-applyTheme(savedTheme || preferredTheme);
+applyTheme(savedTheme || 'light');
 
 window.addEventListener('DOMContentLoaded', () => {
-    applyTheme(localStorage.getItem('rmais-theme') || preferredTheme);
+    applyTheme(localStorage.getItem('rmais-theme') || 'light');
 
     document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
         button.addEventListener('click', () => {
@@ -23,6 +29,17 @@ window.addEventListener('DOMContentLoaded', () => {
             applyTheme(nextTheme);
         });
     });
+
+    const connectivityNotice = document.querySelector('[data-connectivity]');
+    const updateConnectivity = () => {
+        if (connectivityNotice) {
+            connectivityNotice.hidden = navigator.onLine;
+        }
+    };
+
+    updateConnectivity();
+    window.addEventListener('online', updateConnectivity);
+    window.addEventListener('offline', updateConnectivity);
 });
 
 if ('serviceWorker' in navigator) {

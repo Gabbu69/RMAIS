@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 #[Fillable([
     'rice_variety_id',
@@ -20,6 +22,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'updated_by_user_id',
     'voided_at',
     'voided_by_user_id',
+    'void_reason',
 ])]
 class PriceRecord extends Model
 {
@@ -60,6 +63,39 @@ class PriceRecord extends Model
         return $this->belongsTo(User::class, 'voided_by_user_id');
     }
 
+    public function revisions(): HasMany
+    {
+        return $this->hasMany(PriceRecordRevision::class)->latest();
+    }
+
+    public static function observationKey(int $varietyId, int $sourceId, mixed $recordedOn): string
+    {
+        return $varietyId.':'.$sourceId.':'.Carbon::parse($recordedOn)->format('Y-m-d');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function auditSnapshot(): array
+    {
+        return collect([
+            'rice_variety_id',
+            'market_source_id',
+            'price_per_kg',
+            'recorded_on',
+            'collection_method',
+            'status',
+            'reference_number',
+            'notes',
+            'encoded_by_user_id',
+            'updated_by_user_id',
+            'voided_at',
+            'voided_by_user_id',
+            'void_reason',
+        ])->mapWithKeys(fn (string $attribute) => [$attribute => $this->getRawOriginal($attribute) ?? $this->getAttribute($attribute)])
+            ->all();
+    }
+
     public function scopePublished(Builder $query): Builder
     {
         return $query
@@ -79,5 +115,18 @@ class PriceRecord extends Model
             'recorded_on' => 'date',
             'voided_at' => 'datetime',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(function (PriceRecord $record): void {
+            $record->active_observation_key = $record->voided_at !== null || $record->status === 'voided'
+                ? null
+                : self::observationKey(
+                    (int) $record->rice_variety_id,
+                    (int) $record->market_source_id,
+                    $record->recorded_on,
+                );
+        });
     }
 }

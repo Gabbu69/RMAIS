@@ -29,7 +29,14 @@ class RiceVarietyRequest extends FormRequest
                 RiceVariety::CATEGORY_PALAY,
                 RiceVariety::CATEGORY_MILLED_RICE,
             ])],
-            'maturity_days' => ['nullable', 'integer', 'min:60', 'max:180'],
+            'maturity_days' => [
+                'nullable',
+                'integer',
+                'min:60',
+                'max:180',
+                'required_if:category,'.RiceVariety::CATEGORY_PALAY,
+                'prohibited_unless:category,'.RiceVariety::CATEGORY_PALAY,
+            ],
             'is_active' => ['required', 'boolean'],
         ];
     }

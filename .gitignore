@@ -6,6 +6,7 @@
 .phpactor.json
 .phpunit.result.cache
 /.codex
+/.runtime
 /.cursor/
 /.idea
 /.nova
@@ -14,6 +15,7 @@
 /.zed
 /auth.json
 /node_modules
+/database/*.sqlite
 /public/build
 /public/fonts-manifest.dev.json
 /public/hot
