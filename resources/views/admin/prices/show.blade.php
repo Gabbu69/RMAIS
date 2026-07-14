@@ -10,12 +10,16 @@
         </div>
 
         <section class="section-card">
-            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
                 <div><p class="text-xs text-on-surface-variant dark:text-[#c7cdc3]">Record ID</p><p class="mt-1 font-semibold">#{{ $priceRecord->id }}</p></div>
                 <div><p class="text-xs text-on-surface-variant dark:text-[#c7cdc3]">Source</p><p class="mt-1 font-semibold">{{ $priceRecord->source?->name }}</p></div>
                 <div><p class="text-xs text-on-surface-variant dark:text-[#c7cdc3]">Current price</p><p class="mt-1 font-semibold">₱{{ number_format((float) $priceRecord->price_per_kg, 2) }}/kg</p></div>
                 <div><p class="text-xs text-on-surface-variant dark:text-[#c7cdc3]">Status</p><p class="mt-1 font-semibold">{{ ucfirst($priceRecord->status) }}</p></div>
+                <div><p class="text-xs text-on-surface-variant dark:text-[#c7cdc3]">Verification</p><p class="mt-1 font-semibold">{{ $priceRecord->verification_status === 'approved' ? 'Verified' : ucfirst($priceRecord->verification_status) }}</p></div>
             </div>
+            @if ($priceRecord->verified_at)
+                <p class="mt-4 text-sm text-on-surface-variant dark:text-[#c7cdc3]">Reviewed by <strong>{{ $priceRecord->verifiedBy?->name ?? 'System' }}</strong> on {{ $priceRecord->verified_at->format('M j, Y g:i A') }}{{ $priceRecord->verification_note ? ': '.$priceRecord->verification_note : '' }}</p>
+            @endif
             @if ($priceRecord->void_reason)
                 <div class="notice-error mt-4"><span class="font-semibold">Void reason:</span> {{ $priceRecord->void_reason }}</div>
             @endif

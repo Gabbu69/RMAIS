@@ -33,11 +33,11 @@ class AuthRoleProtectionTest extends TestCase
 
     public function test_guest_access_and_protected_redirects(): void
     {
-        foreach (['/', '/prices', '/advisor'] as $path) {
+        foreach (['/', '/prices', '/advisor', '/sell-calculator', '/planting-planner'] as $path) {
             $this->get($path)->assertOk();
         }
 
-        foreach (['/settings', '/dashboard', '/planting-planner', '/admin/dashboard'] as $path) {
+        foreach (['/settings', '/dashboard', '/farmer/sale-outcomes', '/admin/dashboard'] as $path) {
             $this->get($path)->assertRedirect('/login');
         }
     }

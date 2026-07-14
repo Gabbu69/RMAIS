@@ -91,6 +91,7 @@ class MarketDataWorkflowTest extends TestCase
 
         $record = PriceRecord::firstOrFail();
         $this->assertSame($admin->id, $record->encoded_by_user_id);
+        $this->assertSame('pending', $record->verification_status);
 
         $this->actingAs($admin)->put(route('admin.price-records.update', $record), [
             'rice_variety_id' => $variety->id,

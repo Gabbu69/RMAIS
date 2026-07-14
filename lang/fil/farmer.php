@@ -1,0 +1,46 @@
+<?php
+
+return [
+    'dashboard' => [
+        'kicker' => 'Tahanan ng magsasaka',
+        'title' => 'Desisyon sa palay ngayong araw',
+        'intro' => 'Tingnan ang pinakabagong beripikadong presyo, ikumpara ang mga mamimili, at tantiyahin ang perang maiuuwi.',
+        'current_price' => 'Pinakabagong beripikadong average',
+        'updated' => 'Huling update: :date',
+        'guidance' => 'Maaari mong gawin',
+        'why' => 'Bakit ito ang mungkahi',
+        'compare' => 'Ikumpara ang kikitain',
+        'planner' => 'Planuhin ang anihan',
+        'record_sale' => 'Itala ang aktuwal na benta',
+        'details' => 'Tingnan ang detalye ng presyo',
+        'no_price' => 'Wala pang beripikadong presyo ng palay.',
+    ],
+    'calculator' => [
+        'title' => 'Calculator ng Mamimili at Netong Kita',
+        'kicker' => 'Gabay sa pagbebenta',
+        'heading' => 'Ikumpara ang perang maaari mong matanggap',
+        'intro' => 'Ilagay ang bigat ng ani at inaasahang gastos sa bawat mamimili. Ibabawas ng RMAIS ang pamasahe at mga kaltas mula sa pinakabagong beripikadong presyo.',
+        'variety' => 'Uri ng palay',
+        'weight' => 'Bigat ng ani sa kilo',
+        'transport' => 'Gastos sa transportasyon',
+        'deductions' => 'Pagpapatuyo, paghawak, at ibang kaltas',
+        'calculate' => 'Kuwentahin ang netong kita',
+        'best' => 'Pinakamataas na kasalukuyang tantiya',
+        'needs_sources' => 'Kailangan ng hindi bababa sa dalawang bagong presyo ng mamimili bago makapili ang RMAIS ng pinakamataas na tantiya.',
+        'stale' => 'Mahigit 14 araw na ang presyong ito. Kumpirmahin muna bago magbenta.',
+        'gross' => 'Kabuuang halaga',
+        'net' => 'Tinatayang neto',
+        'net_per_kg' => 'Neto bawat kilo',
+        'record_sale' => 'Itala ang aktuwal na benta',
+        'disclaimer' => 'Tantiya lamang ito at hindi garantisadong alok. Kumpirmahin sa mamimili ang presyo, kaltas sa kalidad, paraan ng pagtimbang, at gastos sa biyahe.',
+    ],
+    'outcomes' => [
+        'title' => 'Aking mga Naitalang Benta',
+        'heading' => 'Itala ang totoong nangyari',
+        'intro' => 'Nakakatulong ang aktuwal na resulta para masuri ang iyong desisyon at masukat ng thesis kung kapaki-pakinabang ang RMAIS.',
+        'saved' => 'Naitala ang benta. Kinalkula ang netong kita mula sa impormasyong inilagay mo.',
+    ],
+    'planner' => [
+        'saved' => 'Naitala ang planting plan sa iyong farmer account.',
+    ],
+];

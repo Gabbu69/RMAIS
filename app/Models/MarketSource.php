@@ -31,6 +31,11 @@ class MarketSource extends Model
         return $this->hasMany(PriceRecord::class);
     }
 
+    public function saleOutcomes(): HasMany
+    {
+        return $this->hasMany(FarmerSaleOutcome::class);
+    }
+
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);

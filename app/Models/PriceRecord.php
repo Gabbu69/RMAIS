@@ -16,6 +16,10 @@ use Illuminate\Support\Carbon;
     'recorded_on',
     'collection_method',
     'status',
+    'verification_status',
+    'verified_by_user_id',
+    'verified_at',
+    'verification_note',
     'reference_number',
     'notes',
     'encoded_by_user_id',
@@ -26,6 +30,12 @@ use Illuminate\Support\Carbon;
 ])]
 class PriceRecord extends Model
 {
+    public const VERIFICATION_STATUSES = [
+        'pending' => 'Awaiting verification',
+        'approved' => 'Verified',
+        'rejected' => 'Rejected',
+    ];
+
     public const STATUSES = [
         'draft' => 'Draft',
         'published' => 'Published',
@@ -63,6 +73,11 @@ class PriceRecord extends Model
         return $this->belongsTo(User::class, 'voided_by_user_id');
     }
 
+    public function verifiedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'verified_by_user_id');
+    }
+
     public function revisions(): HasMany
     {
         return $this->hasMany(PriceRecordRevision::class)->latest();
@@ -85,6 +100,10 @@ class PriceRecord extends Model
             'recorded_on',
             'collection_method',
             'status',
+            'verification_status',
+            'verified_by_user_id',
+            'verified_at',
+            'verification_note',
             'reference_number',
             'notes',
             'encoded_by_user_id',
@@ -100,6 +119,7 @@ class PriceRecord extends Model
     {
         return $query
             ->where('status', 'published')
+            ->where('verification_status', 'approved')
             ->whereNull('voided_at');
     }
 
@@ -113,6 +133,7 @@ class PriceRecord extends Model
         return [
             'price_per_kg' => 'decimal:2',
             'recorded_on' => 'date',
+            'verified_at' => 'datetime',
             'voided_at' => 'datetime',
         ];
     }

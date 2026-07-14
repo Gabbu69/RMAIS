@@ -10,6 +10,9 @@ use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FarmerDecisionController;
+use App\Http\Controllers\FarmerSaleOutcomeController;
+use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MarketController;
 use App\Http\Controllers\PlantingPlannerController;
 use App\Http\Controllers\RoleDashboardController;
@@ -28,6 +31,7 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::post('/logout', LogoutController::class)->middleware('auth')->name('logout');
+Route::post('/language', LocaleController::class)->name('language.update');
 
 Route::view('/onboarding', 'pages.onboarding', [
     'title' => 'Welcome',
@@ -37,6 +41,9 @@ Route::view('/onboarding', 'pages.onboarding', [
 Route::get('/', [MarketController::class, 'home'])->name('home');
 Route::get('/prices', [MarketController::class, 'prices'])->name('prices');
 Route::get('/advisor', [MarketController::class, 'advisor'])->name('advisor');
+Route::get('/offline-market', [MarketController::class, 'offlineSnapshot'])->name('offline-market');
+Route::get('/sell-calculator', FarmerDecisionController::class)->name('sell-calculator');
+Route::get('/planting-planner', PlantingPlannerController::class)->name('planting-planner');
 
 Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
@@ -44,7 +51,9 @@ Route::middleware(['auth', 'active'])->group(function () {
 
     Route::middleware('role:farmer')->group(function () {
         Route::get('/farmer/dashboard', [RoleDashboardController::class, 'farmer'])->name('farmer.dashboard');
-        Route::get('/planting-planner', PlantingPlannerController::class)->name('planting-planner');
+        Route::post('/planting-planner', [PlantingPlannerController::class, 'store'])->name('planting-planner.store');
+        Route::get('/farmer/sale-outcomes', [FarmerSaleOutcomeController::class, 'index'])->name('farmer.outcomes.index');
+        Route::post('/farmer/sale-outcomes', [FarmerSaleOutcomeController::class, 'store'])->name('farmer.outcomes.store');
     });
 
     Route::middleware('role:rice_trader')->group(function () {
@@ -75,6 +84,10 @@ Route::middleware(['auth', 'active'])->group(function () {
         ->group(function () {
             Route::resource('price-records', PriceRecordController::class)
                 ->parameters(['price-records' => 'priceRecord']);
+            Route::post('/price-records/{priceRecord}/verify', [PriceRecordController::class, 'verify'])
+                ->name('price-records.verify');
+            Route::post('/price-records/{priceRecord}/reject', [PriceRecordController::class, 'reject'])
+                ->name('price-records.reject');
             Route::resource('sources', MarketSourceController::class)
                 ->parameters(['sources' => 'marketSource'])
                 ->except(['show', 'destroy']);

@@ -57,6 +57,20 @@ class MarketController extends Controller
         ]));
     }
 
+    public function offlineSnapshot(MarketIntelligenceService $intelligence): View
+    {
+        $summaries = $intelligence->priceSummaries(RiceVariety::CATEGORY_PALAY);
+
+        return view('pages.offline-market', [
+            'title' => 'Saved Public Palay Prices',
+            'location' => "M'lang, North Cotabato",
+            'prices' => $summaries,
+            'generatedAt' => now(),
+            'latestUpdate' => $summaries->max('recorded_on'),
+            'hasDemoData' => $summaries->contains('is_demo', true),
+        ]);
+    }
+
     public function comparison(MarketIntelligenceService $intelligence): View
     {
         $offers = $intelligence->latestRetailOffers();

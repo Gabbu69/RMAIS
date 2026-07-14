@@ -19,6 +19,16 @@ class RiceVariety extends Model
         return $this->hasMany(PriceRecord::class);
     }
 
+    public function saleOutcomes(): HasMany
+    {
+        return $this->hasMany(FarmerSaleOutcome::class);
+    }
+
+    public function farmerPlantings(): HasMany
+    {
+        return $this->hasMany(FarmerPlanting::class);
+    }
+
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);

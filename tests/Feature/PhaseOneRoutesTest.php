@@ -11,12 +11,18 @@ class PhaseOneRoutesTest extends TestCase
 
     public function test_phase_one_routes_render_successfully(): void
     {
-        foreach (['/', '/onboarding', '/prices', '/advisor', '/login', '/register'] as $path) {
+        foreach (['/', '/onboarding', '/prices', '/advisor', '/sell-calculator', '/planting-planner', '/login', '/register'] as $path) {
             $this->get($path)
                 ->assertOk()
                 ->assertSee('RMAIS')
                 ->assertSee("M'lang", false);
         }
+
+        $this->get('/offline-market')
+            ->assertOk()
+            ->assertSee('RMAIS')
+            ->assertSee('Saved public palay prices')
+            ->assertSee("M'lang");
     }
 
     public function test_public_pages_stay_inside_rice_only_scope(): void

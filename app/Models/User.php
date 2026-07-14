@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
@@ -42,6 +43,16 @@ class User extends Authenticatable
     public function hasRole(string ...$slugs): bool
     {
         return $this->role !== null && in_array($this->role->slug, $slugs, true);
+    }
+
+    public function saleOutcomes(): HasMany
+    {
+        return $this->hasMany(FarmerSaleOutcome::class);
+    }
+
+    public function plantings(): HasMany
+    {
+        return $this->hasMany(FarmerPlanting::class);
     }
 
     protected function email(): Attribute

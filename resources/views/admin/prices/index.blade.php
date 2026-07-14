@@ -40,6 +40,15 @@
                         @endforeach
                     </select>
                 </label>
+                <label class="block">
+                    <span class="text-xs font-semibold">Independent verification</span>
+                    <select class="form-control mt-1" name="verification_status">
+                        <option value="">All verification states</option>
+                        @foreach ($verificationStatuses as $value => $label)
+                            <option value="{{ $value }}" @selected($selectedVerificationStatus === $value)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </label>
                 <div class="flex items-end gap-2">
                     <button class="secondary-button flex-1" type="submit">Filter</button>
                     <a class="secondary-button !px-4" href="{{ route('admin.price-records.index') }}" aria-label="Clear filters">Clear</a>
@@ -81,6 +90,14 @@
                                         };
                                     @endphp
                                     <span class="chip {{ $statusClass }}">{{ $statuses[$record->status] ?? ucfirst($record->status) }}</span>
+                                    @php
+                                        $verificationClass = match ($record->verification_status) {
+                                            'approved' => 'chip-success',
+                                            'rejected' => 'chip-error',
+                                            default => 'chip-warning',
+                                        };
+                                    @endphp
+                                    <span class="chip {{ $verificationClass }} mt-1">{{ $verificationStatuses[$record->verification_status] ?? ucfirst($record->verification_status) }}</span>
                                 </td>
                                 <td class="text-xs text-on-surface-variant dark:text-[#c7cdc3]">
                                     <p>Encoded by {{ $record->encodedBy?->name ?? 'System' }}</p>
@@ -91,12 +108,38 @@
                                     @elseif ($record->updated_at->gt($record->created_at))
                                         <p class="mt-1">Updated by {{ $record->updatedBy?->name ?? 'System' }}</p>
                                     @endif
+                                    @if ($record->verified_at)
+                                        <p class="mt-1">Reviewed by {{ $record->verifiedBy?->name ?? 'System' }}</p>
+                                    @endif
                                 </td>
                                 <td>
                                     @if (! $record->voided_at)
                                         <div class="flex flex-col items-start gap-2">
                                             <a class="link-button" href="{{ route('admin.price-records.show', $record) }}">Audit details</a>
                                             <a class="link-button" href="{{ route('admin.price-records.edit', $record) }}">Edit</a>
+                                            @if ($record->status === 'published' && $record->verification_status === 'pending')
+                                                @php($canReview = ! in_array(auth()->id(), array_filter([$record->encoded_by_user_id, $record->updated_by_user_id]), true))
+                                                @if ($canReview)
+                                                    <details>
+                                                        <summary class="cursor-pointer text-xs font-semibold text-primary dark:text-[#91d78a]">Verify publication</summary>
+                                                        <form class="mt-2 w-56 space-y-2" method="POST" action="{{ route('admin.price-records.verify', $record) }}">
+                                                            @csrf
+                                                            <textarea class="form-control !min-h-20 text-xs" name="verification_note" maxlength="1000" placeholder="Optional verification note"></textarea>
+                                                            <button class="primary-button !min-h-9 w-full !px-3" type="submit">Approve verified price</button>
+                                                        </form>
+                                                    </details>
+                                                    <details>
+                                                        <summary class="cursor-pointer text-xs font-semibold text-error">Reject submission</summary>
+                                                        <form class="mt-2 w-56 space-y-2" method="POST" action="{{ route('admin.price-records.reject', $record) }}">
+                                                            @csrf
+                                                            <textarea class="form-control !min-h-20 text-xs" name="verification_note" minlength="10" maxlength="1000" placeholder="Required correction reason" required></textarea>
+                                                            <button class="secondary-button !min-h-9 w-full !px-3 text-error" type="submit">Return to draft</button>
+                                                        </form>
+                                                    </details>
+                                                @else
+                                                    <p class="max-w-48 text-xs text-on-surface-variant dark:text-[#c7cdc3]">Another administrator must review this entry.</p>
+                                                @endif
+                                            @endif
                                             <details>
                                                 <summary class="cursor-pointer text-xs font-semibold text-error">Void record</summary>
                                                 <form class="mt-2 w-56 space-y-2" method="POST" action="{{ route('admin.price-records.destroy', $record) }}" onsubmit="return confirm('Void this record? It will be removed from public calculations but kept in audit history.')">

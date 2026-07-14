@@ -21,14 +21,18 @@ class PriceRecordController extends Controller
         $status = in_array($request->query('status'), array_keys(PriceRecord::STATUSES), true)
             ? $request->query('status')
             : null;
+        $verificationStatus = in_array($request->query('verification_status'), array_keys(PriceRecord::VERIFICATION_STATUSES), true)
+            ? $request->query('verification_status')
+            : null;
 
         $records = PriceRecord::query()
-            ->with(['variety', 'source', 'encodedBy', 'updatedBy', 'voidedBy', 'revisions.actor'])
+            ->with(['variety', 'source', 'encodedBy', 'updatedBy', 'verifiedBy', 'voidedBy', 'revisions.actor'])
             ->withCount('revisions')
             ->when($request->integer('rice_variety_id'), fn ($query, $id) => $query->where('rice_variety_id', $id))
             ->when($request->integer('market_source_id'), fn ($query, $id) => $query->where('market_source_id', $id))
             ->when($status === 'voided', fn ($query) => $query->whereNotNull('voided_at'))
             ->when($status !== null && $status !== 'voided', fn ($query) => $query->where('status', $status)->whereNull('voided_at'))
+            ->when($verificationStatus, fn ($query, $value) => $query->where('verification_status', $value))
             ->orderByDesc('recorded_on')
             ->orderByDesc('id')
             ->paginate(15)
@@ -42,6 +46,8 @@ class PriceRecordController extends Controller
             'sources' => MarketSource::query()->orderBy('name')->get(),
             'statuses' => PriceRecord::STATUSES,
             'selectedStatus' => $status,
+            'verificationStatuses' => PriceRecord::VERIFICATION_STATUSES,
+            'selectedVerificationStatus' => $verificationStatus,
         ]);
     }
 
@@ -61,6 +67,7 @@ class PriceRecordController extends Controller
             'source',
             'encodedBy',
             'updatedBy',
+            'verifiedBy',
             'voidedBy',
             'revisions.actor',
         ]);
@@ -79,6 +86,10 @@ class PriceRecordController extends Controller
                 $record = PriceRecord::create(array_merge($request->validated(), [
                     'encoded_by_user_id' => $request->user()->id,
                     'updated_by_user_id' => $request->user()->id,
+                    'verification_status' => 'pending',
+                    'verified_by_user_id' => null,
+                    'verified_at' => null,
+                    'verification_note' => null,
                 ]));
 
                 $record->revisions()->create([
@@ -94,7 +105,9 @@ class PriceRecordController extends Controller
 
         return redirect()
             ->route('admin.price-records.index')
-            ->with('status', 'Price record saved successfully.');
+            ->with('status', $request->validated('status') === 'published'
+                ? 'Price record submitted. A different administrator must verify it before it appears publicly.'
+                : 'Draft price record saved successfully.');
     }
 
     public function edit(PriceRecord $priceRecord): View
@@ -114,6 +127,10 @@ class PriceRecordController extends Controller
             DB::transaction(function () use ($request, $priceRecord, $before): void {
                 $priceRecord->update(array_merge($request->validated(), [
                     'updated_by_user_id' => $request->user()->id,
+                    'verification_status' => 'pending',
+                    'verified_by_user_id' => null,
+                    'verified_at' => null,
+                    'verification_note' => null,
                 ]));
 
                 $priceRecord->revisions()->create([
@@ -130,7 +147,88 @@ class PriceRecordController extends Controller
 
         return redirect()
             ->route('admin.price-records.index')
-            ->with('status', 'Price record updated successfully.');
+            ->with('status', $request->validated('status') === 'published'
+                ? 'Changes saved. A different administrator must verify this record before it appears publicly.'
+                : 'Draft price record updated successfully.');
+    }
+
+    public function verify(Request $request, PriceRecord $priceRecord): RedirectResponse
+    {
+        $validated = $request->validate([
+            'verification_note' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        abort_if($priceRecord->voided_at !== null, 422, 'Voided records cannot be verified.');
+        abort_unless($priceRecord->status === 'published', 422, 'Only submitted records can be verified.');
+        abort_if(
+            in_array($request->user()->id, array_filter([
+                $priceRecord->encoded_by_user_id,
+                $priceRecord->updated_by_user_id,
+            ]), true),
+            422,
+            'A price record must be verified by an administrator who did not encode or last update it.',
+        );
+
+        DB::transaction(function () use ($request, $priceRecord, $validated): void {
+            $before = $priceRecord->auditSnapshot();
+
+            $priceRecord->update([
+                'verification_status' => 'approved',
+                'verified_by_user_id' => $request->user()->id,
+                'verified_at' => now(),
+                'verification_note' => $validated['verification_note'] ?? null,
+            ]);
+
+            $priceRecord->revisions()->create([
+                'actor_user_id' => $request->user()->id,
+                'action' => 'verified',
+                'before_values' => $before,
+                'after_values' => $priceRecord->auditSnapshot(),
+                'reason' => $validated['verification_note'] ?? 'Independent publication verification completed.',
+            ]);
+        });
+
+        return redirect()->route('admin.price-records.index')->with('status', 'Price record verified and released to public calculations.');
+    }
+
+    public function reject(Request $request, PriceRecord $priceRecord): RedirectResponse
+    {
+        $validated = $request->validate([
+            'verification_note' => ['required', 'string', 'min:10', 'max:1000'],
+        ]);
+
+        abort_if($priceRecord->voided_at !== null, 422, 'Voided records cannot be reviewed.');
+        abort_if(
+            in_array($request->user()->id, array_filter([
+                $priceRecord->encoded_by_user_id,
+                $priceRecord->updated_by_user_id,
+            ]), true),
+            422,
+            'A price record must be reviewed by an administrator who did not encode or last update it.',
+        );
+
+        DB::transaction(function () use ($request, $priceRecord, $validated): void {
+            $before = $priceRecord->auditSnapshot();
+
+            $priceRecord->update([
+                'status' => 'draft',
+                'verification_status' => 'rejected',
+                'verified_by_user_id' => $request->user()->id,
+                'verified_at' => now(),
+                'verification_note' => $validated['verification_note'],
+                'updated_by_user_id' => $priceRecord->updated_by_user_id,
+            ]);
+
+            $priceRecord->revisions()->create([
+                'actor_user_id' => $request->user()->id,
+                'action' => 'verification_rejected',
+                'before_values' => $before,
+                'after_values' => $priceRecord->auditSnapshot(),
+                'reason' => $validated['verification_note'],
+            ]);
+        });
+
+        return redirect()->route('admin.price-records.index')->with('status', 'Price record returned to draft with the review reason recorded.');
     }
 
     public function destroy(Request $request, PriceRecord $priceRecord): RedirectResponse

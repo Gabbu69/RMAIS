@@ -33,7 +33,7 @@
             $role === 'farmer' => [
                 ['label' => 'Overview', 'icon' => 'dashboard', 'path' => route('dashboard'), 'matches' => ['dashboard', 'farmer/dashboard']],
                 ['label' => 'Prices', 'icon' => 'prices', 'path' => route('prices'), 'matches' => ['prices']],
-                ['label' => 'Advice', 'icon' => 'advisor', 'path' => route('advisor'), 'matches' => ['advisor']],
+                ['label' => 'Sell', 'icon' => 'advisor', 'path' => route('sell-calculator'), 'matches' => ['sell-calculator']],
                 ['label' => 'Planner', 'icon' => 'planner', 'path' => route('planting-planner'), 'matches' => ['planting-planner']],
             ],
             auth()->check() => [
@@ -45,7 +45,8 @@
             default => [
                 ['label' => 'Home', 'icon' => 'home', 'path' => route('home'), 'matches' => ['/']],
                 ['label' => 'Prices', 'icon' => 'prices', 'path' => route('prices'), 'matches' => ['prices']],
-                ['label' => 'Advice', 'icon' => 'advisor', 'path' => route('advisor'), 'matches' => ['advisor']],
+                ['label' => 'Sell', 'icon' => 'advisor', 'path' => route('sell-calculator'), 'matches' => ['sell-calculator']],
+                ['label' => 'Planner', 'icon' => 'planner', 'path' => route('planting-planner'), 'matches' => ['planting-planner']],
                 ['label' => 'Login', 'icon' => 'login', 'path' => route('login'), 'matches' => ['login', 'register', 'forgot-password', 'reset-password/*']],
             ],
         };
@@ -78,6 +79,14 @@
                 </nav>
 
                 <div class="ml-auto flex items-center gap-2">
+                    <form method="POST" action="{{ route('language.update') }}">
+                        @csrf
+                        <label class="sr-only" for="site-locale">Language</label>
+                        <select class="h-10 rounded-xl border border-outline-variant bg-white px-2 text-xs font-bold text-on-surface-variant dark:border-white/10 dark:bg-white/[0.05] dark:text-[#c9d6cd]" id="site-locale" name="locale" onchange="this.form.submit()" title="Language">
+                            <option value="en" @selected(app()->getLocale() === 'en')>EN</option>
+                            <option value="fil" @selected(app()->getLocale() === 'fil')>FIL</option>
+                        </select>
+                    </form>
                     @auth
                         <div class="user-chip hidden sm:flex">
                             <span class="user-avatar">{{ $initials }}</span>
@@ -104,7 +113,7 @@
 
         <main class="page-frame screen-pad py-6 sm:py-8">
             <div class="notice-warning mb-5" data-connectivity role="status" hidden>
-                <div class="flex items-start gap-3"><x-icon name="info" class="mt-0.5 h-5 w-5 shrink-0" /><span>You are offline. Reconnect to load current market information.</span></div>
+                <div class="flex items-start gap-3"><x-icon name="info" class="mt-0.5 h-5 w-5 shrink-0" /><span>You are offline. A saved public price page may be shown; always check its update date before selling.</span></div>
             </div>
 
             @if (session('status'))

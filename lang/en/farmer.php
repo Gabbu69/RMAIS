@@ -1,0 +1,46 @@
+<?php
+
+return [
+    'dashboard' => [
+        'kicker' => 'Farmer home',
+        'title' => "Today's palay decision",
+        'intro' => 'See the latest verified price, compare buyers, and estimate the money you may take home.',
+        'current_price' => 'Latest verified average',
+        'updated' => 'Updated :date',
+        'guidance' => 'What you can do',
+        'why' => 'Why this appears',
+        'compare' => 'Compare buyer income',
+        'planner' => 'Plan a harvest',
+        'record_sale' => 'Record an actual sale',
+        'details' => 'View price details',
+        'no_price' => 'No verified palay price is available yet.',
+    ],
+    'calculator' => [
+        'title' => 'Buyer and Net Income Calculator',
+        'kicker' => 'Selling decision tool',
+        'heading' => 'Compare the money you may actually receive',
+        'intro' => 'Enter your harvest weight and the expected cost for each buyer. RMAIS subtracts transport and buyer deductions from the latest verified price.',
+        'variety' => 'Palay type',
+        'weight' => 'Harvest weight in kilograms',
+        'transport' => 'Transport cost',
+        'deductions' => 'Drying, handling, and other deductions',
+        'calculate' => 'Calculate net income',
+        'best' => 'Highest current net estimate',
+        'needs_sources' => 'At least two fresh buyer prices are needed before RMAIS can identify a best current estimate.',
+        'stale' => 'This buyer price is more than 14 days old. Confirm it before selling.',
+        'gross' => 'Gross',
+        'net' => 'Estimated net',
+        'net_per_kg' => 'Net per kg',
+        'record_sale' => 'Record the actual sale',
+        'disclaimer' => 'This is an estimate, not a guaranteed offer. Confirm the price, quality deductions, weighing method, and transport cost directly with the buyer.',
+    ],
+    'outcomes' => [
+        'title' => 'My Sale Outcomes',
+        'heading' => 'Record what actually happened',
+        'intro' => 'Actual sale results help you review your decisions and help the thesis measure whether RMAIS is useful.',
+        'saved' => 'Sale outcome saved. Your net income was calculated from the values you entered.',
+    ],
+    'planner' => [
+        'saved' => 'Planting plan saved to your farmer account.',
+    ],
+];

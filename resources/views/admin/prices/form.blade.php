@@ -6,7 +6,7 @@
             <a class="link-button" href="{{ route('admin.price-records.index') }}">← Back to price history</a>
             <p class="mt-4 text-sm font-semibold text-secondary">Administration</p>
             <h1 class="mt-1 text-2xl font-bold">{{ $priceRecord->exists ? 'Edit price record' : 'Add field price' }}</h1>
-            <p class="mt-2 text-sm leading-6 text-on-surface-variant dark:text-[#c7cdc3]">Use one record per source, rice item, and collection date. Save as draft if verification is incomplete.</p>
+            <p class="mt-2 text-sm leading-6 text-on-surface-variant dark:text-[#c7cdc3]">Use one record per source, rice item, and collection date. A different administrator must verify every submitted price before it appears publicly.</p>
         </div>
 
         <form class="space-y-4" method="POST" action="{{ $priceRecord->exists ? route('admin.price-records.update', $priceRecord) : route('admin.price-records.store') }}">
@@ -85,7 +85,7 @@
                     <span class="text-sm font-semibold">Record status</span>
                     <select class="form-control mt-2" name="status" required>
                         <option value="draft" @selected(old('status', $priceRecord->status) === 'draft')>Draft — admin only</option>
-                        <option value="published" @selected(old('status', $priceRecord->status) === 'published')>Published — included on public board</option>
+                        <option value="published" @selected(old('status', $priceRecord->status) === 'published')>Submit for publication — independent review required</option>
                     </select>
                     @error('status')<span class="mt-2 block text-xs font-semibold text-error">{{ $message }}</span>@enderror
                 </label>

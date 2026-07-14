@@ -1,10 +1,32 @@
-const CACHE_VERSION = 'rmais-static-v4';
-const PRECACHE = ['/offline.html', '/manifest.webmanifest', '/icon.svg'];
+const CACHE_VERSION = 'rmais-public-v6';
+const STATIC_PRECACHE = ['/offline.html', '/manifest.webmanifest', '/icon.svg'];
+const PUBLIC_SNAPSHOT = '/offline-market';
+const PUBLIC_PAGE_PATHS = new Set([
+    '/',
+    '/onboarding',
+    '/prices',
+    '/planting-planner',
+    '/sell-calculator',
+]);
+
+const refreshPublicSnapshot = async () => {
+    try {
+        const response = await fetch(PUBLIC_SNAPSHOT, { cache: 'no-store' });
+
+        if (response.ok) {
+            const cache = await caches.open(CACHE_VERSION);
+            await cache.put(PUBLIC_SNAPSHOT, response);
+        }
+    } catch {
+        // Keep the last identity-free public snapshot when the network is unavailable.
+    }
+};
 
 self.addEventListener('install', (event) => {
     event.waitUntil(
         caches.open(CACHE_VERSION)
-            .then((cache) => cache.addAll(PRECACHE))
+            .then((cache) => cache.addAll(STATIC_PRECACHE))
+            .then(() => refreshPublicSnapshot())
             .then(() => self.skipWaiting())
     );
 });
@@ -33,14 +55,27 @@ self.addEventListener('fetch', (event) => {
     }
 
     if (request.mode === 'navigate') {
+        const navigationRequest = fetch(request, { cache: 'no-store' });
+
         event.respondWith(
-            fetch(request, { cache: 'no-store' }).catch(() => caches.match('/offline.html'))
+            navigationRequest.catch(async () => (
+                    await caches.match(PUBLIC_SNAPSHOT)
+                    ?? await caches.match('/offline.html')
+                ))
         );
+
+        if (PUBLIC_PAGE_PATHS.has(url.pathname)) {
+            event.waitUntil(
+                navigationRequest
+                    .then((response) => response.ok ? refreshPublicSnapshot() : null)
+                    .catch(() => null)
+            );
+        }
 
         return;
     }
 
-    if (url.pathname.startsWith('/build/') || PRECACHE.includes(url.pathname)) {
+    if (url.pathname.startsWith('/build/') || STATIC_PRECACHE.includes(url.pathname) || url.pathname === PUBLIC_SNAPSHOT) {
         event.respondWith(
             caches.match(request).then((cached) => cached || fetch(request).then((response) => {
                 if (response.ok) {

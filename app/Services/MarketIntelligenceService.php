@@ -12,6 +12,8 @@ class MarketIntelligenceService
 {
     public const STALE_AFTER_DAYS = 14;
 
+    public const MAX_PUBLIC_HISTORY_DAYS = 120;
+
     /**
      * @return Collection<int, array<string, mixed>>
      */
@@ -22,6 +24,7 @@ class MarketIntelligenceService
             ->when($category, fn (Builder $query) => $query->where('category', $category))
             ->with(['priceRecords' => fn ($query) => $query
                 ->published()
+                ->whereDate('recorded_on', '>=', now()->subDays(self::MAX_PUBLIC_HISTORY_DAYS))
                 ->whereHas('source', fn (Builder $sourceQuery) => $sourceQuery->active())
                 ->with('source')
                 ->orderByDesc('recorded_on')])
@@ -44,6 +47,7 @@ class MarketIntelligenceService
             ? $variety->priceRecords
             : $variety->priceRecords()
                 ->published()
+                ->whereDate('recorded_on', '>=', now()->subDays(self::MAX_PUBLIC_HISTORY_DAYS))
                 ->whereHas('source', fn (Builder $query) => $query->active())
                 ->with('source')
                 ->orderByDesc('recorded_on')
@@ -296,6 +300,7 @@ class MarketIntelligenceService
     {
         $baseQuery = PriceRecord::query()
             ->published()
+            ->whereDate('recorded_on', '>=', now()->subDays(self::MAX_PUBLIC_HISTORY_DAYS))
             ->whereHas('variety', fn (Builder $query) => $query
                 ->active()
                 ->where('category', RiceVariety::CATEGORY_MILLED_RICE))
