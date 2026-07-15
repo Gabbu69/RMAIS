@@ -30,7 +30,7 @@ class MarketDataWorkflowTest extends TestCase
     {
         [$variety, $source] = $this->marketReferences();
 
-        PriceRecord::create([
+        $this->verifiedPrice([
             'rice_variety_id' => $variety->id,
             'market_source_id' => $source->id,
             'price_per_kg' => 23.50,
@@ -177,7 +177,7 @@ class MarketDataWorkflowTest extends TestCase
     {
         [$variety, $source] = $this->marketReferences();
         $admin = User::factory()->create(['role_id' => $this->adminRole->id]);
-        PriceRecord::create([
+        $this->verifiedPrice([
             'rice_variety_id' => $variety->id,
             'market_source_id' => $source->id,
             'price_per_kg' => 25.75,

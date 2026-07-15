@@ -24,10 +24,11 @@ class ForgotPasswordController extends Controller
 
         $request->validate(['email' => ['required', 'email']]);
 
-        $status = Password::sendResetLink($request->only('email'));
+        Password::sendResetLink($request->only('email'));
 
-        return $status === Password::ResetLinkSent
-            ? back()->with('status', __($status))
-            : back()->withErrors(['email' => __($status)])->onlyInput('email');
+        return back()->with(
+            'status',
+            'If that email belongs to an RMAIS account, password reset instructions have been sent.',
+        );
     }
 }

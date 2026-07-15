@@ -39,7 +39,7 @@
         <div class="grid gap-3 sm:grid-cols-2">
             <a class="action-tile action-tile-primary group" href="{{ route('sell-calculator', ['rice_variety_id' => $selectedPrice['variety_id'] ?? null]) }}">
                 <span class="action-tile-icon"><x-icon name="prices" class="h-5 w-5" /></span>
-                <span><strong>{{ __('farmer.dashboard.compare') }}</strong><small>Price minus transport and deductions</small></span>
+                <span><strong>{{ __('farmer.dashboard.compare') }}</strong><small>Sale value minus transport and buyer deductions</small></span>
             </a>
             <a class="action-tile group" href="{{ route('planting-planner') }}">
                 <span class="action-tile-icon"><x-icon name="planner" class="h-5 w-5" /></span>
@@ -47,7 +47,7 @@
             </a>
             <a class="action-tile group" href="{{ route('farmer.outcomes.index') }}">
                 <span class="action-tile-icon"><x-icon name="records" class="h-5 w-5" /></span>
-                <span><strong>{{ __('farmer.dashboard.record_sale') }}</strong><small>Keep your real net-income history</small></span>
+                <span><strong>{{ __('farmer.dashboard.record_sale') }}</strong><small>Keep your actual take-home sale history</small></span>
             </a>
             <a class="action-tile group" href="{{ route('prices', ['category' => 'palay']) }}">
                 <span class="action-tile-icon"><x-icon name="sources" class="h-5 w-5" /></span>

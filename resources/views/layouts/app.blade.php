@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="light">
+<html lang="{{ app()->getLocale() === 'fil' ? 'fil' : 'en' }}" class="light">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,12 +9,17 @@
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <title>{{ $title ?? 'RMAIS' }} - Rice Market Intelligence</title>
     <script>
-        document.documentElement.classList.toggle('dark', localStorage.getItem('rmais-theme') === 'dark');
-        document.documentElement.classList.toggle('light', localStorage.getItem('rmais-theme') !== 'dark');
+        try {
+            document.documentElement.classList.toggle('dark', localStorage.getItem('rmais-theme') === 'dark');
+            document.documentElement.classList.toggle('light', localStorage.getItem('rmais-theme') !== 'dark');
+        } catch (error) {
+            document.documentElement.classList.add('light');
+        }
     </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
     @php
         $role = auth()->user()?->role?->slug;
         $navItems = match (true) {
@@ -96,7 +101,7 @@
                             </span>
                         </div>
                     @endauth
-                    <button class="icon-button" type="button" data-theme-toggle aria-label="Switch color theme" title="Switch color theme">
+                    <button class="icon-button" type="button" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
                         <x-icon name="moon" class="h-[18px] w-[18px]" data-theme-moon />
                         <x-icon name="sun" class="hidden h-[18px] w-[18px]" data-theme-sun />
                         <span class="sr-only" data-theme-label>Dark mode</span>
@@ -111,7 +116,7 @@
             </div>
         </header>
 
-        <main class="page-frame screen-pad py-6 sm:py-8">
+        <main id="main-content" class="page-frame screen-pad py-6 sm:py-8" tabindex="-1">
             <div class="notice-warning mb-5" data-connectivity role="status" hidden>
                 <div class="flex items-start gap-3"><x-icon name="info" class="mt-0.5 h-5 w-5 shrink-0" /><span>You are offline. A saved public price page may be shown; always check its update date before selling.</span></div>
             </div>
@@ -121,13 +126,11 @@
             @endif
 
             @if ($errors->any())
-                <div class="notice-error mb-5" role="alert">
-                    <p class="font-bold">Please check the highlighted information.</p>
-                    @if ($errors->count() > 1)
-                        <ul class="mt-2 list-disc space-y-1 pl-5">
-                            @foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach
-                        </ul>
-                    @endif
+                <div class="notice-error mb-5" role="alert" tabindex="-1" data-error-summary>
+                    <p class="font-bold">Please correct the following information:</p>
+                    <ul class="mt-2 list-disc space-y-1 pl-5">
+                        @foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach
+                    </ul>
                 </div>
             @endif
 

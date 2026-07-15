@@ -48,7 +48,7 @@ class FarmerDecisionService
                 $transport = $this->safeCost($transportCosts[$sourceId] ?? 0);
                 $deductions = $this->safeCost($deductionCosts[$sourceId] ?? 0);
                 $gross = round((float) $record->price_per_kg * $weightKg, 2);
-                $net = round(max(0, $gross - $transport - $deductions), 2);
+                $net = round($gross - $transport - $deductions, 2);
                 $freshnessDays = (int) floor($record->recorded_on->diffInDays(now()->startOfDay(), true));
 
                 return [

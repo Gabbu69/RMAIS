@@ -32,11 +32,12 @@ class ReportController extends Controller
     public function export(Request $request, MarketReportService $reports): StreamedResponse
     {
         $filters = $this->filters($request);
-        $records = $reports->query($filters)->get();
+        $records = $reports->query($filters)->with('verifiedBy')->get();
         $filename = 'rmais-price-report-'.now()->format('Y-m-d-His').'.csv';
 
         return response()->streamDownload(function () use ($records): void {
             $output = fopen('php://output', 'w');
+            fwrite($output, "\xEF\xBB\xBF");
             fputcsv($output, [
                 'Record ID',
                 'Date',
@@ -52,6 +53,9 @@ class ReportController extends Controller
                 'Reference Number',
                 'Notes',
                 'Encoded By',
+                'Verified By',
+                'Verified At',
+                'Verification Note',
             ]);
 
             foreach ($records as $record) {
@@ -70,6 +74,9 @@ class ReportController extends Controller
                     $record->reference_number,
                     $record->notes,
                     $record->encodedBy?->name,
+                    $record->verifiedBy?->name,
+                    $record->verified_at?->format('Y-m-d H:i:s'),
+                    $record->verification_note,
                 ]));
             }
 
@@ -110,7 +117,7 @@ class ReportController extends Controller
 
     private function csvCell(mixed $value): mixed
     {
-        if (is_string($value) && preg_match('/^[=+\-@]/', $value) === 1) {
+        if (is_string($value) && preg_match('/^[\s\x00-\x1F]*[=+\-@]/u', $value) === 1) {
             return "'".$value;
         }
 

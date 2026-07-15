@@ -7,13 +7,10 @@ use App\Models\PriceRecord;
 use App\Models\RiceVariety;
 use App\Models\Role;
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
     /**
      * Seed the application's database.
      */
@@ -32,7 +29,7 @@ class DatabaseSeeder extends Seeder
             ),
         ]);
 
-        if (! app()->environment(['local', 'testing']) && ! config('app.allow_demo_seeding')) {
+        if (! config('app.allow_demo_seeding')) {
             $this->command?->warn('Demo accounts and market records were not seeded. Set ALLOW_DEMO_SEEDING=true only for an approved demonstration environment.');
 
             return;
@@ -122,6 +119,7 @@ class DatabaseSeeder extends Seeder
                             'price_per_kg' => round($price, 2),
                             'collection_method' => $sourceKey === 'bulletin' ? 'official_bulletin' : 'in_person',
                             'status' => 'published',
+                            'verification_status' => 'pending',
                             'reference_number' => 'DEMO-'.$date->format('Ymd'),
                             'notes' => 'Seeded demonstration record. Replace with verified field data before production use.',
                             'encoded_by_user_id' => $users['admin']->id,
@@ -135,6 +133,21 @@ class DatabaseSeeder extends Seeder
                             'action' => 'created',
                             'after_values' => $record->auditSnapshot(),
                             'reason' => 'Deterministic demonstration observation created by the local seeder.',
+                        ]);
+
+                        $before = $record->auditSnapshot();
+                        $record->update([
+                            'verification_status' => 'approved',
+                            'verified_by_user_id' => $users['super_admin']->id,
+                            'verified_at' => now(),
+                            'verification_note' => 'Independent demo-workflow approval. Demonstration values are not official market evidence.',
+                        ]);
+                        $record->revisions()->create([
+                            'actor_user_id' => $users['super_admin']->id,
+                            'action' => 'verified',
+                            'before_values' => $before,
+                            'after_values' => $record->auditSnapshot(),
+                            'reason' => 'Independent demo-workflow approval by a different demonstration administrator.',
                         ]);
                     }
                 }

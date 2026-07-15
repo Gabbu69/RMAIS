@@ -11,16 +11,26 @@
         'Medium' => 'chip chip-warning',
         default => 'chip chip-error',
     };
-    $trendPath = match (true) {
-        $change === null || abs($change) < 0.1 => 'M4 27 C24 27, 31 25, 48 26 S74 27, 96 25',
-        $change > 0 => 'M4 34 C18 32, 24 29, 36 30 S52 24, 62 22 S78 17, 96 8',
-        default => 'M4 9 C20 12, 27 15, 40 14 S58 22, 69 23 S84 29, 96 35',
-    };
     $trendStroke = match (true) {
         $change === null || abs($change) < 0.1 => '#819087',
         $change > 0 => '#2e8b57',
         default => '#c2413a',
     };
+    $trendSeries = collect($price['trend_series'] ?? [])->values();
+    $seriesMinimum = (float) ($trendSeries->min('average') ?? 0);
+    $seriesMaximum = (float) ($trendSeries->max('average') ?? 0);
+    $seriesRange = $seriesMaximum - $seriesMinimum;
+    $seriesIsFlat = $seriesRange < 0.01;
+    $seriesCount = $trendSeries->count();
+    $chartPoints = $trendSeries->map(function (array $point, int $index) use ($seriesCount, $seriesMaximum, $seriesRange, $seriesIsFlat): array {
+        $x = $seriesCount <= 1 ? 50 : 4 + (($index / ($seriesCount - 1)) * 92);
+        $y = $seriesIsFlat
+            ? 22.5
+            : 37 - ((((float) $point['average'] - ($seriesMaximum - $seriesRange)) / $seriesRange) * 29);
+
+        return ['x' => round($x, 1), 'y' => round($y, 1)] + $point;
+    });
+    $pointList = $chartPoints->map(fn (array $point) => $point['x'].','.$point['y'])->implode(' ');
 @endphp
 
 <article class="market-card group" data-price-card>
@@ -48,11 +58,20 @@
         <span class="trend-pill {{ $trendClass }}">{{ $changeLabel }}</span>
     </div>
 
-    <div class="mt-4 h-14 overflow-hidden rounded-2xl bg-gradient-to-r from-surface-container-low to-transparent px-2 py-1 dark:from-white/[0.04]">
-        <svg class="h-full w-full" viewBox="0 0 100 44" preserveAspectRatio="none" aria-hidden="true">
+    <div class="mt-4 overflow-hidden rounded-2xl bg-gradient-to-r from-surface-container-low to-transparent px-3 py-2 dark:from-white/[0.04]">
+        <div class="mb-1 flex items-center justify-between gap-2 text-[11px] font-semibold text-on-surface-variant">
+            <span>Observed daily averages</span>
+            <span>{{ $seriesCount > 1 ? $seriesCount.' days' : 'Awaiting history' }}</span>
+        </div>
+        <svg class="h-11 w-full" viewBox="0 0 100 44" preserveAspectRatio="none" role="img" aria-label="Observed daily average price history for {{ $price['name'] }}">
+            <title>{{ $seriesCount > 1 ? 'Actual daily averages from '.$trendSeries->first()['date'].' to '.$trendSeries->last()['date'] : 'Only one observed day is available' }}</title>
             <path d="M4 38H96" stroke="currentColor" stroke-opacity=".08" stroke-dasharray="3 4" />
-            <path d="{{ $trendPath }}" fill="none" stroke="{{ $trendStroke }}" stroke-width="3" stroke-linecap="round" />
-            <circle cx="96" cy="{{ $change !== null && $change > 0 ? 8 : ($change !== null && $change < 0 ? 35 : 25) }}" r="3" fill="{{ $trendStroke }}" />
+            @if ($seriesCount > 1)
+                <polyline points="{{ $pointList }}" fill="none" stroke="{{ $trendStroke }}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
+            @endif
+            @foreach ($chartPoints as $point)
+                <circle cx="{{ $point['x'] }}" cy="{{ $point['y'] }}" r="2.5" fill="{{ $trendStroke }}" vector-effect="non-scaling-stroke" />
+            @endforeach
         </svg>
     </div>
 
@@ -62,11 +81,11 @@
             <p class="data-point-value">{{ $price['source_count'] }}</p>
         </div>
         <div class="data-point">
-            <p class="data-point-label">Trend</p>
+            <p class="data-point-label">Evidence</p>
             <p class="data-point-value">{{ $price['trend_evidence'] }}</p>
         </div>
         <div class="data-point">
-            <p class="data-point-label">Days</p>
+            <p class="data-point-label">Compared days</p>
             <p class="data-point-value">{{ $price['comparison_day_count'] }}</p>
         </div>
     </div>

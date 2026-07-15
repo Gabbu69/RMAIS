@@ -71,8 +71,8 @@
                         @if ($calculated)
                             <div class="mt-4 grid grid-cols-3 gap-2">
                                 <div class="data-point"><p class="data-point-label">{{ __('farmer.calculator.gross') }}</p><p class="data-point-value">&#8369;{{ number_format($offer['gross_income'], 2) }}</p></div>
-                                <div class="data-point"><p class="data-point-label">{{ __('farmer.calculator.net') }}</p><p class="data-point-value">&#8369;{{ number_format($offer['net_income'], 2) }}</p></div>
-                                <div class="data-point"><p class="data-point-label">{{ __('farmer.calculator.net_per_kg') }}</p><p class="data-point-value">&#8369;{{ number_format($offer['net_per_kg'], 2) }}</p></div>
+                                <div class="data-point"><p class="data-point-label">{{ __('farmer.calculator.net') }}</p><p class="data-point-value {{ $offer['net_income'] < 0 ? 'text-error' : '' }}">{{ $offer['net_income'] < 0 ? '-' : '' }}&#8369;{{ number_format(abs($offer['net_income']), 2) }}</p></div>
+                                <div class="data-point"><p class="data-point-label">{{ __('farmer.calculator.net_per_kg') }}</p><p class="data-point-value {{ $offer['net_per_kg'] < 0 ? 'text-error' : '' }}">{{ $offer['net_per_kg'] < 0 ? '-' : '' }}&#8369;{{ number_format(abs($offer['net_per_kg']), 2) }}</p></div>
                             </div>
 
                             @auth

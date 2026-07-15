@@ -1,9 +1,9 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "gabbu69/rmais",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
-    "keywords": ["laravel", "framework"],
+    "description": "Rice Market Analysis and Intelligence System for M'lang, North Cotabato.",
+    "keywords": ["laravel", "rice-market", "decision-support", "thesis"],
     "license": "MIT",
     "require": {
         "php": "^8.4.1",

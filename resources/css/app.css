@@ -90,6 +90,10 @@
 }
 
 @layer components {
+    .skip-link {
+        @apply fixed left-4 top-3 z-[100] -translate-y-20 rounded-xl bg-primary px-4 py-3 text-sm font-bold text-white shadow-xl transition focus:translate-y-0 focus:outline-none focus:ring-2 focus:ring-white;
+    }
+
     .app-shell {
         @apply min-h-screen w-full pb-24 lg:pb-0;
     }
@@ -138,11 +142,12 @@
     .mobile-nav {
         @apply fixed inset-x-0 bottom-0 z-50 border-t border-outline-variant/80 bg-[#fffefa]/95 backdrop-blur-xl dark:border-white/10 dark:bg-[#101d17]/95;
         box-shadow: 0 -12px 35px rgba(22, 43, 30, 0.08);
+        padding-bottom: env(safe-area-inset-bottom);
     }
 
     .mobile-nav-link,
     .bottom-nav-link {
-        @apply flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-2xl px-1.5 text-[10px] font-bold text-on-surface-variant transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-[#aebdb3];
+        @apply flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-2xl px-1.5 text-[11px] font-bold text-on-surface-variant transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-[#aebdb3];
     }
 
     .mobile-nav-link-active,
@@ -166,7 +171,11 @@
     }
 
     .page-kicker {
-        @apply inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#f4cf78];
+        @apply inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-secondary dark:text-[#f4cf78];
+    }
+
+    .page-hero .page-kicker {
+        color: #f4cf78;
     }
 
     .hero-title {
@@ -288,7 +297,7 @@
     }
 
     .data-point-label {
-        @apply text-[10px] font-bold uppercase tracking-[0.1em] text-on-surface-variant/75 dark:text-[#9fb0a5];
+        @apply text-xs font-bold uppercase tracking-[0.08em] text-on-surface-variant dark:text-[#b7c5bb];
     }
 
     .data-point-value {

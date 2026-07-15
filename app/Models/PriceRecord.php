@@ -120,6 +120,8 @@ class PriceRecord extends Model
         return $query
             ->where('status', 'published')
             ->where('verification_status', 'approved')
+            ->whereNotNull('verified_by_user_id')
+            ->whereNotNull('verified_at')
             ->whereNull('voided_at');
     }
 

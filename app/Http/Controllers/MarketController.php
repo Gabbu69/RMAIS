@@ -15,12 +15,16 @@ class MarketController extends Controller
     {
         $summaries = $intelligence->priceSummaries();
         $featured = $summaries->firstWhere('category', RiceVariety::CATEGORY_PALAY) ?? $summaries->first();
+        $featuredPrices = collect([
+            $featured,
+            $summaries->firstWhere('category', RiceVariety::CATEGORY_MILLED_RICE),
+        ])->filter()->unique('variety_id')->values();
 
         return view('pages.home', $this->shared([
             'title' => 'RMAIS',
-            'prices' => $summaries->take(2),
+            'prices' => $featuredPrices,
             'advice' => $intelligence->adviceFor($featured),
-            'hasDemoData' => $summaries->contains('is_demo', true),
+            'hasDemoData' => $featuredPrices->contains('is_demo', true),
         ]));
     }
 

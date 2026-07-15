@@ -57,6 +57,7 @@ class MarketSourceController extends Controller
             'location' => "M'lang, North Cotabato",
             'marketSource' => $marketSource,
             'sourceTypes' => MarketSource::TYPES,
+            'hasObservations' => $marketSource->exists && $marketSource->priceRecords()->exists(),
         ];
     }
 }

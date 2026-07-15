@@ -1,13 +1,12 @@
 {
-    "name": "RMAIS - Rice Market and Advisory",
+    "name": "RMAIS - Rice Market Analysis and Intelligence System",
     "short_name": "RMAIS",
-    "description": "Mobile-first rice and palay price monitoring for M'lang, North Cotabato.",
+    "description": "Explainable rice and palay market decision support for M'lang, North Cotabato.",
     "start_url": "/",
     "scope": "/",
     "display": "standalone",
     "background_color": "#fcf9f8",
     "theme_color": "#00450d",
-    "orientation": "portrait",
     "icons": [
         {
             "src": "/icon.svg",

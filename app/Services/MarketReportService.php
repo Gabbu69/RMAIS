@@ -15,7 +15,8 @@ class MarketReportService
     public function build(array $filters): array
     {
         $records = $this->query($filters)->get();
-        $isComparable = $records->pluck('rice_variety_id')->unique()->count() === 1;
+        $isComparable = $records->pluck('rice_variety_id')->unique()->count() === 1
+            || ($records->isEmpty() && filled($filters['rice_variety_id'] ?? null));
         $dailyAverages = $isComparable ? $this->dailyAverages($records) : collect();
         $maximumDailyAverage = max(1, (float) ($dailyAverages->max('average') ?? 1));
 

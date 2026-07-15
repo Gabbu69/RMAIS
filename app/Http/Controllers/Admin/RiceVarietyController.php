@@ -60,6 +60,7 @@ class RiceVarietyController extends Controller
             'title' => $riceVariety->exists ? 'Edit Rice Variety' : 'Add Rice Variety',
             'location' => "M'lang, North Cotabato",
             'riceVariety' => $riceVariety,
+            'hasObservations' => $riceVariety->exists && $riceVariety->priceRecords()->exists(),
             'categories' => [
                 RiceVariety::CATEGORY_PALAY => 'Palay',
                 RiceVariety::CATEGORY_MILLED_RICE => 'Milled Rice',

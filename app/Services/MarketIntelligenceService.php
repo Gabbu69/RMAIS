@@ -129,6 +129,10 @@ class MarketIntelligenceService
             $changePercent <= -1 => 'Decreasing',
             default => 'Stable',
         };
+        $trendSeries = $comparisonDailyAverages
+            ->map(fn (float $average, string $date) => ['date' => $date, 'average' => $average])
+            ->push(['date' => $latestDateKey, 'average' => $latestAverage])
+            ->values();
 
         return [
             'variety_id' => $variety->id,
@@ -139,6 +143,7 @@ class MarketIntelligenceService
             'price' => $latestAverage,
             'change_percent' => $changePercent,
             'trend' => $trend,
+            'trend_series' => $trendSeries,
             'confidence' => $confidence,
             'coverage' => $coverage,
             'trend_evidence' => $trendEvidence,
@@ -308,17 +313,19 @@ class MarketIntelligenceService
                 ->active()
                 ->where('source_type', 'retailer'));
 
-        $hasRealData = (clone $baseQuery)
-            ->whereHas('source', fn (Builder $query) => $query->where('is_demo', false))
-            ->exists();
-
         return $baseQuery
-            ->whereHas('source', fn (Builder $query) => $query->where('is_demo', ! $hasRealData))
             ->with(['variety', 'source'])
             ->orderByDesc('recorded_on')
             ->orderByDesc('created_at')
             ->get()
-            ->unique(fn (PriceRecord $record) => $record->rice_variety_id.'-'.$record->market_source_id)
+            ->groupBy('rice_variety_id')
+            ->flatMap(function (Collection $records): Collection {
+                $hasRealData = $records->contains(fn (PriceRecord $record) => $record->source->is_demo === false);
+
+                return $records
+                    ->filter(fn (PriceRecord $record) => $record->source->is_demo === ! $hasRealData)
+                    ->unique('market_source_id');
+            })
             ->map(fn (PriceRecord $record) => [
                 'variety' => $record->variety->name,
                 'source' => $record->source->name,
@@ -327,7 +334,7 @@ class MarketIntelligenceService
                 'recorded_on' => $record->recorded_on,
                 'is_demo' => $record->source->is_demo,
             ])
-            ->sortBy('price')
+            ->sortBy(fn (array $offer) => $offer['variety'].'|'.sprintf('%012.2f', $offer['price']))
             ->values();
     }
 }
