@@ -13,7 +13,7 @@
         </div>
 
         <section class="section-card !p-0 overflow-hidden">
-            <div class="overflow-x-auto">
+            <div class="overflow-x-auto" role="region" aria-label="User administration table" tabindex="0">
                 <table class="data-table">
                     <thead><tr><th>User</th><th>Email</th><th>Account controls</th><th>Recovery</th></tr></thead>
                     <tbody>

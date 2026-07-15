@@ -22,6 +22,17 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 ])]
 class FarmerSaleOutcome extends Model
 {
+    public const ADVICE_ACTIONS = [
+        'Refresh Market Data',
+        'Compare Sources First',
+        'Collect More History',
+        'Collect Comparable History',
+        'Wait and Monitor',
+        'Consider Selling Soon',
+        'Compare Buyers First',
+        'Collect More Data',
+    ];
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

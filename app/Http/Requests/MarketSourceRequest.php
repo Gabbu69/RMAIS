@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Models\MarketSource;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class MarketSourceRequest extends FormRequest
 {
@@ -35,5 +36,28 @@ class MarketSourceRequest extends FormRequest
             'is_active' => ['required', 'boolean'],
             'is_demo' => ['required', 'boolean'],
         ];
+    }
+
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator): void {
+            $source = $this->route('marketSource');
+
+            if (! $source instanceof MarketSource || ! $source->priceRecords()->exists()) {
+                return;
+            }
+
+            if ($source->source_type !== $this->input('source_type')) {
+                $validator->errors()->add('source_type', 'Source type cannot change after price observations exist. Create a new source instead.');
+            }
+
+            if ($source->barangay !== $this->input('barangay')) {
+                $validator->errors()->add('barangay', 'Barangay cannot change after price observations exist. Create a new source to preserve historical provenance.');
+            }
+
+            if ($source->is_demo !== $this->boolean('is_demo')) {
+                $validator->errors()->add('is_demo', 'Demo/field provenance cannot change after price observations exist. Create a new source instead.');
+            }
+        });
     }
 }

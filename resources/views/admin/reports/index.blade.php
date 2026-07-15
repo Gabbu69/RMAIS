@@ -46,7 +46,7 @@
             </div>
             <div class="flex gap-2">
                 <button class="secondary-button flex-1" type="submit">Update report</button>
-                <a class="primary-button flex-1" href="{{ route('admin.reports.export', $filters) }}">Export CSV</a>
+                <button class="primary-button flex-1" type="submit" formaction="{{ route('admin.reports.export') }}" formmethod="GET">Export current filters</button>
             </div>
         </form>
 
@@ -106,7 +106,7 @@
             <div class="border-b border-outline-variant/70 p-4 dark:border-white/10">
                 <h2 class="text-lg font-semibold">Breakdown by rice item</h2>
             </div>
-            <div class="overflow-x-auto">
+            <div class="overflow-x-auto" role="region" aria-label="Report breakdown by rice item" tabindex="0">
                 <table class="data-table">
                     <thead><tr><th>Item</th><th>Daily mean</th><th>Observed range</th><th>Days</th><th>Records</th><th>Sources</th></tr></thead>
                     <tbody>

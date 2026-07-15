@@ -38,7 +38,7 @@ class FarmerReadinessTest extends TestCase
             'transport' => [$mill->id => 500, $nearBuyer->id => 100],
             'deductions' => [$mill->id => 100, $nearBuyer->id => 50],
             'calculate' => 1,
-        ]))->assertOk()->assertSee('Highest current net estimate')->assertSee('Nearby buyer');
+        ]))->assertOk()->assertSee('Highest estimated take-home amount')->assertSee('Nearby buyer');
     }
 
     public function test_submitted_price_requires_an_independent_verifier_before_publication(): void
@@ -108,12 +108,14 @@ class FarmerReadinessTest extends TestCase
             'price_per_kg' => 24,
             'transport_cost' => 500,
             'other_deductions' => 250,
+            'advice_action' => 'Compare Buyers First',
             'followed_advice' => '1',
         ])->assertRedirect(route('farmer.outcomes.index'));
 
         $this->assertDatabaseHas('farmer_sale_outcomes', [
             'user_id' => $farmer->id,
             'net_income' => 23250,
+            'advice_action' => 'Compare Buyers First',
             'followed_advice' => true,
         ]);
     }
@@ -178,7 +180,7 @@ class FarmerReadinessTest extends TestCase
 
     private function price(RiceVariety $variety, MarketSource $source, float $price): PriceRecord
     {
-        return PriceRecord::create([
+        return $this->verifiedPrice([
             'rice_variety_id' => $variety->id,
             'market_source_id' => $source->id,
             'price_per_kg' => $price,

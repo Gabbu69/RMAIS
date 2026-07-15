@@ -235,7 +235,7 @@ class ThesisReadinessTest extends TestCase
 
     private function price(RiceVariety $variety, MarketSource $source, float $price, mixed $date): PriceRecord
     {
-        return PriceRecord::create([
+        return $this->verifiedPrice([
             'rice_variety_id' => $variety->id,
             'market_source_id' => $source->id,
             'price_per_kg' => $price,

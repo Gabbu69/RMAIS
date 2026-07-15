@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Models\RiceVariety;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class RiceVarietyRequest extends FormRequest
 {
@@ -39,5 +40,18 @@ class RiceVarietyRequest extends FormRequest
             ],
             'is_active' => ['required', 'boolean'],
         ];
+    }
+
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator): void {
+            $variety = $this->route('riceVariety');
+
+            if ($variety instanceof RiceVariety
+                && $variety->priceRecords()->exists()
+                && $variety->category !== $this->input('category')) {
+                $validator->errors()->add('category', 'Category cannot change after price observations exist. Create a new rice item instead.');
+            }
+        });
     }
 }

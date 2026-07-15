@@ -38,6 +38,7 @@
                 <label class="block sm:col-span-2">
                     <span class="text-sm font-bold">How will you use RMAIS?</span>
                     <select class="form-control mt-2" name="role" required>
+                        <option value="" @selected(old('role') === null) disabled>Select your role</option>
                         @foreach ($roles as $slug => $label)
                             <option value="{{ $slug }}" @selected(old('role') === $slug)>{{ $label }}</option>
                         @endforeach

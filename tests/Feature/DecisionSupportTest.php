@@ -31,7 +31,7 @@ class DecisionSupportTest extends TestCase
         ]));
 
         foreach ($sources as $source) {
-            PriceRecord::create([
+            $this->verifiedPrice([
                 'rice_variety_id' => $variety->id,
                 'market_source_id' => $source->id,
                 'price_per_kg' => 20,
@@ -39,7 +39,7 @@ class DecisionSupportTest extends TestCase
                 'collection_method' => 'in_person',
                 'status' => 'published',
             ]);
-            PriceRecord::create([
+            $this->verifiedPrice([
                 'rice_variety_id' => $variety->id,
                 'market_source_id' => $source->id,
                 'price_per_kg' => 22,

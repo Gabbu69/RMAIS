@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\FarmerSaleOutcome;
 use App\Models\MarketSource;
 use App\Models\RiceVariety;
-use App\Services\MarketIntelligenceService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -33,10 +32,11 @@ class FarmerSaleOutcomeController extends Controller
                 ->orderBy('name')
                 ->get(),
             'totalNetIncome' => (float) $request->user()->saleOutcomes()->sum('net_income'),
+            'adviceActions' => FarmerSaleOutcome::ADVICE_ACTIONS,
         ]);
     }
 
-    public function store(Request $request, MarketIntelligenceService $intelligence): RedirectResponse
+    public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'rice_variety_id' => [
@@ -58,12 +58,15 @@ class FarmerSaleOutcomeController extends Controller
             'price_per_kg' => ['required', 'numeric', 'min:1', 'max:500'],
             'transport_cost' => ['nullable', 'numeric', 'min:0', 'max:1000000'],
             'other_deductions' => ['nullable', 'numeric', 'min:0', 'max:1000000'],
+            'advice_action' => [
+                Rule::requiredIf(fn () => in_array($request->input('followed_advice'), ['1', '0'], true)),
+                'nullable',
+                Rule::in(FarmerSaleOutcome::ADVICE_ACTIONS),
+            ],
             'followed_advice' => ['nullable', Rule::in(['1', '0', 'unsure'])],
             'notes' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        $variety = RiceVariety::findOrFail($validated['rice_variety_id']);
-        $summary = $intelligence->summaryFor($variety);
         $weight = (float) $validated['weight_kg'];
         $price = (float) $validated['price_per_kg'];
         $transport = (float) ($validated['transport_cost'] ?? 0);
@@ -74,8 +77,8 @@ class FarmerSaleOutcomeController extends Controller
             'user_id' => $request->user()->id,
             'transport_cost' => $transport,
             'other_deductions' => $deductions,
-            'net_income' => round(max(0, ($weight * $price) - $transport - $deductions), 2),
-            'advice_action' => $intelligence->adviceFor($summary)['action'],
+            'net_income' => round(($weight * $price) - $transport - $deductions, 2),
+            'advice_action' => $validated['advice_action'] ?? null,
             'followed_advice' => match ($validated['followed_advice'] ?? 'unsure') {
                 '1' => true,
                 '0' => false,

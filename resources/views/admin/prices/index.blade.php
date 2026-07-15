@@ -57,7 +57,7 @@
         </form>
 
         <div class="section-card !p-0 overflow-hidden">
-            <div class="overflow-x-auto">
+            <div class="overflow-x-auto" role="region" aria-label="Price records table" tabindex="0">
                 <table class="data-table">
                     <thead>
                         <tr>
@@ -122,17 +122,19 @@
                                                 @if ($canReview)
                                                     <details>
                                                         <summary class="cursor-pointer text-xs font-semibold text-primary dark:text-[#91d78a]">Verify publication</summary>
-                                                        <form class="mt-2 w-56 space-y-2" method="POST" action="{{ route('admin.price-records.verify', $record) }}">
+                                                        <form class="mt-2 w-56 space-y-2" method="POST" action="{{ route('admin.price-records.verify', $record) }}" onsubmit="return confirm('Approve this price for public calculations? Confirm that you checked the source, date, item, and amount.')">
                                                             @csrf
-                                                            <textarea class="form-control !min-h-20 text-xs" name="verification_note" maxlength="1000" placeholder="Optional verification note"></textarea>
+                                                            <label class="block text-xs font-semibold" for="verify_note_{{ $record->id }}">Verification note (optional)</label>
+                                                            <textarea class="form-control !min-h-20 text-xs" id="verify_note_{{ $record->id }}" name="verification_note" maxlength="1000" placeholder="What evidence did you check?"></textarea>
                                                             <button class="primary-button !min-h-9 w-full !px-3" type="submit">Approve verified price</button>
                                                         </form>
                                                     </details>
                                                     <details>
                                                         <summary class="cursor-pointer text-xs font-semibold text-error">Reject submission</summary>
-                                                        <form class="mt-2 w-56 space-y-2" method="POST" action="{{ route('admin.price-records.reject', $record) }}">
+                                                        <form class="mt-2 w-56 space-y-2" method="POST" action="{{ route('admin.price-records.reject', $record) }}" onsubmit="return confirm('Return this submission to draft with the stated correction reason?')">
                                                             @csrf
-                                                            <textarea class="form-control !min-h-20 text-xs" name="verification_note" minlength="10" maxlength="1000" placeholder="Required correction reason" required></textarea>
+                                                            <label class="block text-xs font-semibold" for="reject_note_{{ $record->id }}">Correction reason (required)</label>
+                                                            <textarea class="form-control !min-h-20 text-xs" id="reject_note_{{ $record->id }}" name="verification_note" minlength="10" maxlength="1000" placeholder="Explain what must be corrected" required></textarea>
                                                             <button class="secondary-button !min-h-9 w-full !px-3 text-error" type="submit">Return to draft</button>
                                                         </form>
                                                     </details>

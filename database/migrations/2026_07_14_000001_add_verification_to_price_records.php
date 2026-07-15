@@ -9,7 +9,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('price_records', function (Blueprint $table): void {
-            $table->string('verification_status')->default('approved')->after('status')->index();
+            $table->string('verification_status')->default('pending')->after('status')->index();
             $table->foreignId('verified_by_user_id')->nullable()->after('verification_status')->constrained('users')->nullOnDelete();
             $table->timestamp('verified_at')->nullable()->after('verified_by_user_id');
             $table->text('verification_note')->nullable()->after('verified_at');

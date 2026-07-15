@@ -15,6 +15,10 @@
                 @method('PUT')
             @endif
 
+            @if ($priceRecord->exists && $priceRecord->verification_status === 'approved')
+                <div class="notice-warning text-sm">Saving any change removes this value from public calculations until a different administrator reviews and approves it again.</div>
+            @endif
+
             <section class="section-card space-y-4">
                 <h2 class="text-lg font-semibold">Observation details</h2>
                 <label class="block">

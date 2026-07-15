@@ -45,7 +45,7 @@
                         <p class="mt-3 rounded-xl bg-surface-container-low p-3 text-sm dark:bg-white/[0.05]"><span class="font-semibold">Reason:</span> {{ $revision->reason }}</p>
                     @endif
                     @if ($changedKeys->isNotEmpty())
-                        <div class="mt-3 overflow-x-auto">
+                        <div class="mt-3 overflow-x-auto" role="region" aria-label="Audit value changes" tabindex="0">
                             <table class="data-table">
                                 <thead><tr><th>Field</th><th>Before</th><th>After</th></tr></thead>
                                 <tbody>

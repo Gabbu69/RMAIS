@@ -11,6 +11,9 @@
         <form class="section-card space-y-4" method="POST" action="{{ $riceVariety->exists ? route('admin.varieties.update', $riceVariety) : route('admin.varieties.store') }}">
             @csrf
             @if ($riceVariety->exists) @method('PUT') @endif
+            @if ($hasObservations)
+                <div class="notice-warning text-sm">This item has historical prices, so its palay/milled-rice category is locked. Create a new item if the classification is different.</div>
+            @endif
             <label class="block">
                 <span class="text-sm font-semibold">Name</span>
                 <input class="form-control mt-2" type="text" name="name" maxlength="255" value="{{ old('name', $riceVariety->name) }}" required>
@@ -18,7 +21,8 @@
             </label>
             <label class="block">
                 <span class="text-sm font-semibold">Category</span>
-                <select class="form-control mt-2" name="category" required>
+                @if ($hasObservations)<input type="hidden" name="category" value="{{ $riceVariety->category }}">@endif
+                <select class="form-control mt-2" name="category" required @disabled($hasObservations)>
                     @foreach ($categories as $value => $label)
                         <option value="{{ $value }}" @selected(old('category', $riceVariety->category) === $value)>{{ $label }}</option>
                     @endforeach

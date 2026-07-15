@@ -26,7 +26,7 @@ class PriceRecordController extends Controller
             : null;
 
         $records = PriceRecord::query()
-            ->with(['variety', 'source', 'encodedBy', 'updatedBy', 'verifiedBy', 'voidedBy', 'revisions.actor'])
+            ->with(['variety', 'source', 'encodedBy', 'updatedBy', 'verifiedBy', 'voidedBy'])
             ->withCount('revisions')
             ->when($request->integer('rice_variety_id'), fn ($query, $id) => $query->where('rice_variety_id', $id))
             ->when($request->integer('market_source_id'), fn ($query, $id) => $query->where('market_source_id', $id))
@@ -158,32 +158,35 @@ class PriceRecordController extends Controller
             'verification_note' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        abort_if($priceRecord->voided_at !== null, 422, 'Voided records cannot be verified.');
-        abort_unless($priceRecord->status === 'published', 422, 'Only submitted records can be verified.');
-        abort_if(
-            in_array($request->user()->id, array_filter([
-                $priceRecord->encoded_by_user_id,
-                $priceRecord->updated_by_user_id,
-            ]), true),
-            422,
-            'A price record must be verified by an administrator who did not encode or last update it.',
-        );
-
         DB::transaction(function () use ($request, $priceRecord, $validated): void {
-            $before = $priceRecord->auditSnapshot();
+            $lockedRecord = PriceRecord::query()->whereKey($priceRecord->getKey())->lockForUpdate()->firstOrFail();
 
-            $priceRecord->update([
+            abort_if($lockedRecord->voided_at !== null, 422, 'Voided records cannot be verified.');
+            abort_unless($lockedRecord->status === 'published', 422, 'Only submitted records can be verified.');
+            abort_unless($lockedRecord->verification_status === 'pending', 422, 'Only records awaiting verification can be approved.');
+            abort_if(
+                in_array($request->user()->id, array_filter([
+                    $lockedRecord->encoded_by_user_id,
+                    $lockedRecord->updated_by_user_id,
+                ]), true),
+                422,
+                'A price record must be verified by an administrator who did not encode or last update it.',
+            );
+
+            $before = $lockedRecord->auditSnapshot();
+
+            $lockedRecord->update([
                 'verification_status' => 'approved',
                 'verified_by_user_id' => $request->user()->id,
                 'verified_at' => now(),
                 'verification_note' => $validated['verification_note'] ?? null,
             ]);
 
-            $priceRecord->revisions()->create([
+            $lockedRecord->revisions()->create([
                 'actor_user_id' => $request->user()->id,
                 'action' => 'verified',
                 'before_values' => $before,
-                'after_values' => $priceRecord->auditSnapshot(),
+                'after_values' => $lockedRecord->auditSnapshot(),
                 'reason' => $validated['verification_note'] ?? 'Independent publication verification completed.',
             ]);
         });
@@ -197,33 +200,40 @@ class PriceRecordController extends Controller
             'verification_note' => ['required', 'string', 'min:10', 'max:1000'],
         ]);
 
-        abort_if($priceRecord->voided_at !== null, 422, 'Voided records cannot be reviewed.');
-        abort_if(
-            in_array($request->user()->id, array_filter([
-                $priceRecord->encoded_by_user_id,
-                $priceRecord->updated_by_user_id,
-            ]), true),
-            422,
-            'A price record must be reviewed by an administrator who did not encode or last update it.',
-        );
-
         DB::transaction(function () use ($request, $priceRecord, $validated): void {
-            $before = $priceRecord->auditSnapshot();
+            $lockedRecord = PriceRecord::query()->whereKey($priceRecord->getKey())->lockForUpdate()->firstOrFail();
 
-            $priceRecord->update([
+            abort_if($lockedRecord->voided_at !== null, 422, 'Voided records cannot be reviewed.');
+            abort_unless(
+                $lockedRecord->status === 'published' && $lockedRecord->verification_status === 'pending',
+                422,
+                'Only submitted records awaiting verification can be rejected.',
+            );
+            abort_if(
+                in_array($request->user()->id, array_filter([
+                    $lockedRecord->encoded_by_user_id,
+                    $lockedRecord->updated_by_user_id,
+                ]), true),
+                422,
+                'A price record must be reviewed by an administrator who did not encode or last update it.',
+            );
+
+            $before = $lockedRecord->auditSnapshot();
+
+            $lockedRecord->update([
                 'status' => 'draft',
                 'verification_status' => 'rejected',
                 'verified_by_user_id' => $request->user()->id,
                 'verified_at' => now(),
                 'verification_note' => $validated['verification_note'],
-                'updated_by_user_id' => $priceRecord->updated_by_user_id,
+                'updated_by_user_id' => $lockedRecord->updated_by_user_id,
             ]);
 
-            $priceRecord->revisions()->create([
+            $lockedRecord->revisions()->create([
                 'actor_user_id' => $request->user()->id,
                 'action' => 'verification_rejected',
                 'before_values' => $before,
-                'after_values' => $priceRecord->auditSnapshot(),
+                'after_values' => $lockedRecord->auditSnapshot(),
                 'reason' => $validated['verification_note'],
             ]);
         });

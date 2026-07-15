@@ -14,18 +14,41 @@ const applyTheme = (theme) => {
     document.querySelectorAll('[data-theme-sun]').forEach((icon) => {
         icon.classList.toggle('hidden', !isDark);
     });
+
+    document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
+        const label = isDark ? 'Switch to light mode' : 'Switch to dark mode';
+        button.setAttribute('aria-label', label);
+        button.setAttribute('title', label);
+        button.setAttribute('aria-pressed', String(isDark));
+    });
 };
 
-const savedTheme = localStorage.getItem('rmais-theme');
+const storedTheme = () => {
+    try {
+        return localStorage.getItem('rmais-theme');
+    } catch (error) {
+        return null;
+    }
+};
+
+const saveTheme = (theme) => {
+    try {
+        localStorage.setItem('rmais-theme', theme);
+    } catch (error) {
+        // Theme switching still works for this page when storage is unavailable.
+    }
+};
+
+const savedTheme = storedTheme();
 applyTheme(savedTheme || 'light');
 
 window.addEventListener('DOMContentLoaded', () => {
-    applyTheme(localStorage.getItem('rmais-theme') || 'light');
+    applyTheme(storedTheme() || 'light');
 
     document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
         button.addEventListener('click', () => {
             const nextTheme = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
-            localStorage.setItem('rmais-theme', nextTheme);
+            saveTheme(nextTheme);
             applyTheme(nextTheme);
         });
     });
@@ -40,6 +63,8 @@ window.addEventListener('DOMContentLoaded', () => {
     updateConnectivity();
     window.addEventListener('online', updateConnectivity);
     window.addEventListener('offline', updateConnectivity);
+
+    document.querySelector('[data-error-summary]')?.focus();
 });
 
 if ('serviceWorker' in navigator) {
