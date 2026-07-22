@@ -51,9 +51,14 @@ Route::middleware(['auth', 'active'])->group(function () {
 
     Route::middleware('role:farmer')->group(function () {
         Route::get('/farmer/dashboard', [RoleDashboardController::class, 'farmer'])->name('farmer.dashboard');
+        Route::post('/farmer/decisions', [FarmerDecisionController::class, 'store'])->name('farmer.decisions.store');
+        Route::patch('/farmer/decisions/{farmerDecision}/research-consent', [FarmerDecisionController::class, 'withdrawResearchConsent'])
+            ->name('farmer.decisions.research-consent.withdraw');
         Route::post('/planting-planner', [PlantingPlannerController::class, 'store'])->name('planting-planner.store');
         Route::get('/farmer/sale-outcomes', [FarmerSaleOutcomeController::class, 'index'])->name('farmer.outcomes.index');
         Route::post('/farmer/sale-outcomes', [FarmerSaleOutcomeController::class, 'store'])->name('farmer.outcomes.store');
+        Route::patch('/farmer/sale-outcomes/{farmerSaleOutcome}/void', [FarmerSaleOutcomeController::class, 'voidOutcome'])
+            ->name('farmer.outcomes.void');
     });
 
     Route::middleware('role:rice_trader')->group(function () {

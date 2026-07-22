@@ -9,6 +9,7 @@ RMAIS (Rice Market Analysis and Intelligence System) is a mobile-first Laravel t
 - Separate market-source types for rice mills, buy-and-sell traders, retailers, and government bulletins
 - Rule-based Smart Recommendation with visible reason, confidence, methodology, and disclaimer
 - Buyer and net-income comparison using buyer-specific transport and deduction costs
+- Saved farmer decision snapshots with timestamped price evidence, algorithm versions, and later estimate-versus-actual comparison
 - Farmer sale-outcome diary for recording actual price, costs, and net income
 - Public harvest-window planner with farmer-account planting-plan history
 - English and Filipino farmer-facing decision screens
@@ -51,6 +52,12 @@ The buyer calculator deliberately avoids claiming that the highest listed price 
 6. Every result retains its buyer, barangay, observation date, and stale-data warning.
 
 The calculation is an estimate rather than a binding buyer offer. Local deduction categories and field wording should be validated with participating farmers, buyers, and the M'lang Municipal Agriculture Office.
+
+## Decision journal and outcome evidence
+
+Authenticated farmers can save a buyer estimate before selling. RMAIS recalculates the saved amount on the server from eligible verified prices, then preserves the selected price-record ID, verification metadata, evidence date, costs, rule-based guidance, confidence, algorithm version, daily averages, and contributing records. One or more partial sales can be linked until the planned weight is covered. The journal compares expected and actual net proceeds per kilogram so different partial-sale quantities are not compared as raw totals. Net proceeds remain signed when costs exceed gross proceeds, and actual transport and deduction fields require an explicit value (including an explicit zero).
+
+The stored advice comes from decision time rather than being recomputed when a possibly backdated sale is entered. A farmer must attest that a linked decision was saved before the sale; unlinked sales are clearly labeled and do not claim to represent historical advice. Research permission is optional, versioned, off by default, applies to the saved decision and its linked outcomes, and can be withdrawn from the journal later. Mistaken outcomes can be voided without deleting their audit history; voided and legacy cost-unconfirmed records are excluded from totals, comparisons, remaining weight, and research use. Per-kilogram differences remain descriptive because the actual buyer, price, and costs may differ from the plan.
 
 These thresholds are a defendable baseline and should be calibrated with the thesis adviser, local agriculture staff, and enough real M'lang observations. Machine learning should only be evaluated after a sufficiently large, clean, time-ordered dataset exists.
 
@@ -102,7 +109,7 @@ composer test
 npm run build
 ```
 
-Feature tests cover authentication throttling and recovery, account/role safeguards, independent price verification, public publication rules, immutable audit history, database duplicate prevention, demo/real separation, stale and gapped evidence, equal-day comparison weighting, comparable-item reports, CSV provenance, advisor logic, transport-adjusted buyer ranking, planting-plan saving, Filipino farmer screens, and actual-sale net-income recording.
+Feature tests cover authentication throttling and recovery, account/role safeguards, independent price verification, public publication rules, immutable audit history, database duplicate prevention, demo/real separation, stale and gapped evidence, equal-day comparison weighting, comparable-item reports, CSV provenance, advisor logic, transport-adjusted buyer ranking, saved decision snapshots, ownership-safe outcome linking and voiding, normalized outcome differences, planting-plan saving, Filipino farmer screens, and signed actual-sale net recording.
 
 ## Production database
 
@@ -120,5 +127,5 @@ Do not run the demonstration seeder in production. Set `ALLOW_DEMO_SEEDING=false
 2. Pilot the buyer-specific transport and deduction fields with farmers so the net-income comparison reflects actual local transactions.
 3. Run task-based usability testing on real low-end Android phones under slow and interrupted mobile data.
 4. Add official bulletin import and optional SMS field submission or price alerts after a sustainable message provider and consent process are selected.
-5. Use the recorded sale outcomes to evaluate decision usefulness, not merely interface satisfaction.
+5. Use only explicitly consented, pre-sale-attested decision-and-outcome records to describe per-kilogram outcome differences and decision usefulness; do not call unmatched observational results forecast accuracy or claim causal income improvement.
 6. After enough real history is collected, compare the rule-based baseline against moving average, linear regression, and time-aware machine-learning experiments without random train/test leakage.

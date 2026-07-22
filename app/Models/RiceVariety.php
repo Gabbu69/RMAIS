@@ -24,6 +24,11 @@ class RiceVariety extends Model
         return $this->hasMany(FarmerSaleOutcome::class);
     }
 
+    public function farmerDecisions(): HasMany
+    {
+        return $this->hasMany(FarmerDecision::class);
+    }
+
     public function farmerPlantings(): HasMany
     {
         return $this->hasMany(FarmerPlanting::class);

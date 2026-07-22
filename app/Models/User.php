@@ -50,6 +50,11 @@ class User extends Authenticatable
         return $this->hasMany(FarmerSaleOutcome::class);
     }
 
+    public function farmerDecisions(): HasMany
+    {
+        return $this->hasMany(FarmerDecision::class);
+    }
+
     public function plantings(): HasMany
     {
         return $this->hasMany(FarmerPlanting::class);

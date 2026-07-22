@@ -10,6 +10,8 @@ use Illuminate\Support\Collection;
 
 class MarketIntelligenceService
 {
+    public const ALGORITHM_VERSION = 'market-intelligence-v1';
+
     public const STALE_AFTER_DAYS = 14;
 
     public const MAX_PUBLIC_HISTORY_DAYS = 120;
@@ -41,8 +43,11 @@ class MarketIntelligenceService
     /**
      * @return array<string, mixed>|null
      */
-    public function summaryFor(RiceVariety $variety): ?array
-    {
+    public function summaryFor(
+        RiceVariety $variety,
+        ?string $requiredDataScope = null,
+        bool $includeEvidence = false,
+    ): ?array {
         $records = $variety->relationLoaded('priceRecords')
             ? $variety->priceRecords
             : $variety->priceRecords()
@@ -58,7 +63,9 @@ class MarketIntelligenceService
             && $record->source?->is_active === true);
 
         $realRecords = $records->reject(fn (PriceRecord $record) => $record->source?->is_demo === true);
-        $dataScope = $realRecords->isNotEmpty() ? 'real' : 'demo';
+        $dataScope = in_array($requiredDataScope, ['real', 'demo'], true)
+            ? $requiredDataScope
+            : ($realRecords->isNotEmpty() ? 'real' : 'demo');
         $records = $dataScope === 'real'
             ? $realRecords->values()
             : $records->filter(fn (PriceRecord $record) => $record->source?->is_demo === true)->values();
@@ -130,7 +137,7 @@ class MarketIntelligenceService
             default => 'Stable',
         };
 
-        return [
+        $summary = [
             'variety_id' => $variety->id,
             'variety_slug' => $variety->slug,
             'category' => $variety->category,
@@ -162,6 +169,7 @@ class MarketIntelligenceService
             'is_demo' => $dataScope === 'demo',
             'sources' => $latestRecords
                 ->map(fn (PriceRecord $record) => [
+                    'price_record_id' => $record->id,
                     'id' => $record->source?->id,
                     'name' => $record->source?->name,
                     'type' => $record->source?->source_type,
@@ -171,6 +179,29 @@ class MarketIntelligenceService
                 ->filter(fn (array $source) => $source['id'] !== null)
                 ->values(),
         ];
+
+        if ($includeEvidence) {
+            $summary['daily_averages'] = $dailyAverages->all();
+            $summary['evidence_records'] = $records
+                ->map(fn (PriceRecord $record) => [
+                    'price_record_id' => $record->id,
+                    'source_id' => $record->market_source_id,
+                    'source_name' => $record->source?->name,
+                    'source_type' => $record->source?->source_type,
+                    'price_per_kg' => (float) $record->price_per_kg,
+                    'recorded_on' => $record->recorded_on->toDateString(),
+                    'collection_method' => $record->collection_method,
+                    'verification_status' => $record->verification_status,
+                    'verified_by_user_id' => $record->verified_by_user_id,
+                    'verified_at' => $record->verified_at?->toIso8601String(),
+                    'reference_number' => $record->reference_number,
+                    'updated_at' => $record->updated_at->toIso8601String(),
+                ])
+                ->values()
+                ->all();
+        }
+
+        return $summary;
     }
 
     /**
@@ -183,6 +214,7 @@ class MarketIntelligenceService
 
         if ($summary === null) {
             return [
+                'action_code' => 'collect_more_data',
                 'action' => 'Collect More Data',
                 'farmer_message' => 'No published price is available yet. Ask the administrator to record verified local prices before making a selling decision.',
                 'buyer_message' => 'Wait for verified local price entries before making a large purchase.',
@@ -200,6 +232,7 @@ class MarketIntelligenceService
 
         if ($summary['freshness_days'] > self::STALE_AFTER_DAYS) {
             return $base + [
+                'action_code' => 'refresh_market_data',
                 'action' => 'Refresh Market Data',
                 'farmer_message' => 'Collect or confirm current prices before deciding whether to sell.',
                 'buyer_message' => 'Confirm current seller prices before purchasing because the board is out of date.',
@@ -215,6 +248,7 @@ class MarketIntelligenceService
 
         if ($summary['source_count'] < 2) {
             return $base + [
+                'action_code' => 'compare_sources_first',
                 'action' => 'Compare Sources First',
                 'farmer_message' => 'Check another mill or buyer before selling because one source does not represent the local market.',
                 'buyer_message' => 'Compare at least two sellers before treating the observation as a market price.',
@@ -229,6 +263,7 @@ class MarketIntelligenceService
 
         if ($summary['change_percent'] === null) {
             return $base + [
+                'action_code' => 'collect_more_history',
                 'action' => 'Collect More History',
                 'farmer_message' => 'Compare current buyers, but do not infer a trend until another collection date is available.',
                 'buyer_message' => 'Use the current source comparison only; there is not enough recent history to claim a direction.',
@@ -243,6 +278,7 @@ class MarketIntelligenceService
 
         if ($summary['matched_source_count'] < 2) {
             return $base + [
+                'action_code' => 'collect_comparable_history',
                 'action' => 'Collect Comparable History',
                 'farmer_message' => 'Recheck the same buyers before interpreting the apparent movement.',
                 'buyer_message' => 'Compare the same sellers across collection dates before treating the change as a trend.',
@@ -266,6 +302,7 @@ class MarketIntelligenceService
 
         if ($change >= 1.5) {
             return $base + [
+                'action_code' => 'wait_and_monitor',
                 'action' => 'Wait and Monitor',
                 'farmer_message' => 'If cash is not urgent, monitor the next update or sell only a portion while comparing buyers.',
                 'buyer_message' => 'Buy only the amount currently needed while recent prices are higher.',
@@ -276,6 +313,7 @@ class MarketIntelligenceService
 
         if ($change <= -1.5) {
             return $base + [
+                'action_code' => 'consider_selling_soon',
                 'action' => 'Consider Selling Soon',
                 'farmer_message' => 'Compare today\'s buyers and consider selling part of the harvest if further decline would affect your target income.',
                 'buyer_message' => 'Recent prices are lower; compare active sources before buying larger quantities.',
@@ -285,6 +323,7 @@ class MarketIntelligenceService
         }
 
         return $base + [
+            'action_code' => 'compare_buyers_first',
             'action' => 'Compare Buyers First',
             'farmer_message' => 'Prices are relatively stable, so buyer-to-buyer differences may matter more than waiting for market movement.',
             'buyer_message' => 'Prices are relatively stable. Compare source prices and buy according to your current need.',

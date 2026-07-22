@@ -114,7 +114,7 @@ class FarmerReadinessTest extends TestCase
         $this->assertDatabaseHas('farmer_sale_outcomes', [
             'user_id' => $farmer->id,
             'net_income' => 23250,
-            'followed_advice' => true,
+            'followed_advice' => null,
         ]);
     }
 

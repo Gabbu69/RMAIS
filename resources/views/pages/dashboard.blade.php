@@ -47,7 +47,7 @@
             </a>
             <a class="action-tile group" href="{{ route('farmer.outcomes.index') }}">
                 <span class="action-tile-icon"><x-icon name="records" class="h-5 w-5" /></span>
-                <span><strong>{{ __('farmer.dashboard.record_sale') }}</strong><small>Keep your real net-income history</small></span>
+                <span><strong>{{ __('farmer.dashboard.record_sale') }}</strong><small>Compare saved estimates with actual results</small></span>
             </a>
             <a class="action-tile group" href="{{ route('prices', ['category' => 'palay']) }}">
                 <span class="action-tile-icon"><x-icon name="sources" class="h-5 w-5" /></span>

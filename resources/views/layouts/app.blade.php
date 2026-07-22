@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="light">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="light">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -33,7 +33,7 @@
             $role === 'farmer' => [
                 ['label' => 'Overview', 'icon' => 'dashboard', 'path' => route('dashboard'), 'matches' => ['dashboard', 'farmer/dashboard']],
                 ['label' => 'Prices', 'icon' => 'prices', 'path' => route('prices'), 'matches' => ['prices']],
-                ['label' => 'Sell', 'icon' => 'advisor', 'path' => route('sell-calculator'), 'matches' => ['sell-calculator']],
+                ['label' => 'Decide', 'icon' => 'advisor', 'path' => route('sell-calculator'), 'matches' => ['sell-calculator', 'farmer/sale-outcomes']],
                 ['label' => 'Planner', 'icon' => 'planner', 'path' => route('planting-planner'), 'matches' => ['planting-planner']],
             ],
             auth()->check() => [
@@ -122,12 +122,10 @@
 
             @if ($errors->any())
                 <div class="notice-error mb-5" role="alert">
-                    <p class="font-bold">Please check the highlighted information.</p>
-                    @if ($errors->count() > 1)
-                        <ul class="mt-2 list-disc space-y-1 pl-5">
-                            @foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach
-                        </ul>
-                    @endif
+                    <p class="font-bold">{{ __('farmer.validation_summary') }}</p>
+                    <ul class="mt-2 list-disc space-y-1 pl-5">
+                        @foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach
+                    </ul>
                 </div>
             @endif
 

@@ -9,6 +9,8 @@ use Illuminate\Support\Collection;
 
 class FarmerDecisionService
 {
+    public const ALGORITHM_VERSION = 'buyer-net-v1';
+
     public const FRESH_AFTER_DAYS = 14;
 
     public const MAX_MARKET_HISTORY_DAYS = 120;
@@ -41,6 +43,7 @@ class FarmerDecisionService
             ->with('source')
             ->orderByDesc('recorded_on')
             ->orderByDesc('created_at')
+            ->orderByDesc('id')
             ->get()
             ->unique('market_source_id')
             ->map(function (PriceRecord $record) use ($weightKg, $transportCosts, $deductionCosts): array {
@@ -48,10 +51,11 @@ class FarmerDecisionService
                 $transport = $this->safeCost($transportCosts[$sourceId] ?? 0);
                 $deductions = $this->safeCost($deductionCosts[$sourceId] ?? 0);
                 $gross = round((float) $record->price_per_kg * $weightKg, 2);
-                $net = round(max(0, $gross - $transport - $deductions), 2);
+                $net = round($gross - $transport - $deductions, 2);
                 $freshnessDays = (int) floor($record->recorded_on->diffInDays(now()->startOfDay(), true));
 
                 return [
+                    'price_record_id' => $record->id,
                     'source_id' => $sourceId,
                     'source_name' => $record->source->name,
                     'barangay' => $record->source->barangay,
@@ -61,6 +65,12 @@ class FarmerDecisionService
                     'freshness_days' => $freshnessDays,
                     'is_stale' => $freshnessDays > self::FRESH_AFTER_DAYS,
                     'is_demo' => (bool) $record->source->is_demo,
+                    'collection_method' => $record->collection_method,
+                    'verification_status' => $record->verification_status,
+                    'verified_by_user_id' => $record->verified_by_user_id,
+                    'verified_at' => $record->verified_at,
+                    'reference_number' => $record->reference_number,
+                    'price_record_updated_at' => $record->updated_at,
                     'transport_cost' => $transport,
                     'deductions' => $deductions,
                     'gross_income' => $gross,
